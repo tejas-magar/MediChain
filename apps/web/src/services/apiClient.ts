@@ -153,6 +153,16 @@ class ApiClient {
     });
   }
 
+  async revokeAssociation(associationId: string) {
+    try {
+      return await this.request<{ association: any; message: string }>(`/associations/${encodeURIComponent(associationId)}/revoke`, {
+        method: 'POST',
+      });
+    } catch {
+      return await this.respondToAssociation(associationId, 'REJECT');
+    }
+  }
+
   async getAssociationStatus(patientId: string) {
     return this.request<{ id?: string; status: string; scope?: string; note?: string; confirmedAt?: string; provider?: any }>(
       `/associations/status?patientId=${encodeURIComponent(patientId)}`

@@ -281,7 +281,7 @@ export class AssociationService {
 
   /**
    * Generates a pending access request to a patient.
-   * Scoped to ABDM consent model where patient must grant permission.
+   * Scoped to patient consent model where patient must grant permission.
    */
   async requestAccess(
     providerId: string,

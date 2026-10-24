@@ -340,7 +340,7 @@ class MockService {
       providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' ||
       providerId === MOCK_TESTING_LAB.id;
 
-    const found = this.consents.find(
+    const matches = this.consents.filter(
       (c) =>
         (c.patientId === patientId ||
           (patientMrn && c.patientMrn === patientMrn) ||
@@ -352,11 +352,21 @@ class MockService {
           (isLab && (c.providerId === 'LAB-201' || c.providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' || c.providerRole === 'TESTING_LAB')))
     );
 
-    if (!found) return { status: 'NONE' };
+    if (matches.length === 0) return { status: 'NONE' };
+
+    // Sort by latest timestamp (respondedAt or requestedAt) so the most recent decision is respected
+    matches.sort((a, b) => {
+      const timeA = new Date(a.respondedAt || a.requestedAt || 0).getTime();
+      const timeB = new Date(b.respondedAt || b.requestedAt || 0).getTime();
+      return timeB - timeA;
+    });
+
+    const latest = matches[0];
+    if (!latest) return { status: 'NONE' };
     return {
-      status: found.status,
-      scope: found.scope,
-      request: found,
+      status: latest.status,
+      scope: latest.scope,
+      request: latest,
     };
   }
 
@@ -425,13 +435,58 @@ class MockService {
   }
 
   revokeConsent(requestId: string): ConsentRequest | null {
-    const req = this.consents.find((c) => c.id === requestId);
-    if (!req) return null;
+    const target = this.consents.find((c) => c.id === requestId);
+    if (!target) return null;
 
-    req.status = 'REVOKED';
-    req.respondedAt = new Date().toISOString();
+    target.status = 'REVOKED';
+    target.scope = undefined;
+    target.respondedAt = new Date().toISOString();
+
+    // Revoke any other matching consent records between this patient and provider in the local store
+    this.consents.forEach((c) => {
+      const matchPatient = c.patientId === target.patientId || (target.patientMrn && c.patientMrn === target.patientMrn);
+      const matchProvider = c.providerId === target.providerId || c.providerRole === target.providerRole;
+      if (matchPatient && matchProvider) {
+        c.status = 'REVOKED';
+        c.scope = undefined;
+        c.respondedAt = new Date().toISOString();
+      }
+    });
+
     this.saveConsents();
-    return req;
+    return target;
+  }
+
+  revokeConsentForPatientProvider(patientId: string, providerId: string, patientMrn?: string) {
+    const isDoc =
+      providerId === 'DOC-101' ||
+      providerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' ||
+      providerId === MOCK_DOCTOR.id;
+    const isLab =
+      providerId === 'LAB-201' ||
+      providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' ||
+      providerId === MOCK_TESTING_LAB.id;
+
+    this.consents.forEach((c) => {
+      const matchPatient =
+        c.patientId === patientId ||
+        (patientMrn && c.patientMrn === patientMrn) ||
+        c.patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
+        patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
+        patientId === 'PAT-001';
+
+      const matchProvider =
+        c.providerId === providerId ||
+        (isDoc && (c.providerId === 'DOC-101' || c.providerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' || c.providerRole === 'DOCTOR')) ||
+        (isLab && (c.providerId === 'LAB-201' || c.providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' || c.providerRole === 'TESTING_LAB'));
+
+      if (matchPatient && matchProvider) {
+        c.status = 'REVOKED';
+        c.scope = undefined;
+        c.respondedAt = new Date().toISOString();
+      }
+    });
+    this.saveConsents();
   }
 
   // Patients

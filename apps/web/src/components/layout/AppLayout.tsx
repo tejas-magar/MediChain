@@ -21,6 +21,7 @@ import {
   LogIn,
   UserPlus,
   LogOut,
+  Bell,
 } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
 
@@ -61,24 +62,24 @@ export const AppLayout: React.FC = () => {
   const roleLabel = isPatient ? 'Patient' : isDoctor ? 'Doctor' : 'Testing Lab';
 
   const sidebarContent = (
-    <aside className="relative flex flex-col h-full bg-white select-none">
-      {/* Brand Header (Matching User Screenshot) */}
-      <div className="px-6 py-6 border-b border-slate-100 flex items-center space-x-3.5">
-        <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0 shadow-xs">
+    <aside className="relative flex flex-col h-full bg-white select-none border-r border-[#E5E8EE]">
+      {/* Brand Header */}
+      <div className="px-6 py-5 border-b border-[#E5E8EE] flex items-center space-x-3.5">
+        <div className="w-10 h-10 rounded-2xl bg-[#181A20] flex items-center justify-center text-white shrink-0 shadow-xs">
           <Stethoscope className="w-5 h-5 text-white" strokeWidth={2.2} />
         </div>
         <div>
-          <div className="text-slate-900 font-bold text-lg tracking-tight leading-none">
-            MediCloud
+          <div className="text-[#181A20] font-bold text-lg tracking-tight leading-none">
+            MediChain
           </div>
-          <div className="text-slate-400 text-xs font-normal mt-1 leading-none">
-            Ayushman Bharat Digital Health Hub
+          <div className="text-[#6B7280] text-xs font-normal mt-1 leading-none">
+            Clinical Health Network
           </div>
         </div>
       </div>
 
       {/* Nav Items List */}
-      <nav className="flex-1 px-4 py-5 space-y-1 overflow-y-auto scrollbar-none">
+      <nav className="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto scrollbar-none">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -87,14 +88,10 @@ export const AppLayout: React.FC = () => {
               to={item.to}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
-                  isActive
-                    ? 'bg-slate-900 text-white font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                }`
+                `mc-sidebar-link ${isActive ? 'active' : ''}`
               }
             >
-              <Icon className="w-4 h-4 shrink-0" strokeWidth={1.9} />
+              <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
               <span>{item.label}</span>
             </NavLink>
           );
@@ -102,30 +99,31 @@ export const AppLayout: React.FC = () => {
       </nav>
 
       {/* Role & Portal Status */}
-      <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/70">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">
+      <div className="px-4 py-3 border-t border-[#E5E8EE] bg-[#F7F8FA]/60">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mb-1.5 px-1">
           {currentUser ? 'Authenticated Account' : 'Digital Health Access'}
         </div>
         {currentUser ? (
-          <div className="p-2.5 bg-slate-900 text-white rounded-xl shadow-xs">
+          <div className="p-3 bg-white border border-[#E5E8EE] rounded-2xl shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span className="flex items-center gap-1.5 text-xs font-bold text-[#181A20]">
+                <ShieldCheck className="w-4 h-4 text-[#2D7F4E]" />
                 <span>{roleLabel} Portal</span>
               </span>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/70 px-1.5 py-0.5 rounded border border-emerald-800">
+              <span className="text-[10px] font-mono font-semibold text-[#163925] bg-[#D4EEDB] px-2 py-0.5 rounded-full border border-[#B8E3C3]">
                 VERIFIED
               </span>
             </div>
-            <div className="text-[11px] font-medium text-slate-300 mt-1 truncate">
+            <div className="text-xs font-semibold text-[#181A20] mt-1.5 truncate">
               {currentUser.fullName}
             </div>
-            <div className="text-[10px] text-slate-400 font-mono truncate">
+            <div className="text-[11px] text-[#6B7280] font-mono truncate">
               {currentUser.mrn || currentUser.licenseNumber || currentUser.email}
             </div>
-            <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between">
-              <span className="text-[9px] text-slate-400 uppercase tracking-wider font-semibold">
-                Session Active
+            <div className="mt-2.5 pt-2 border-t border-[#F1F3F5] flex items-center justify-between">
+              <span className="text-[10px] text-[#2D7F4E] font-medium flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2D7F4E] inline-block" />
+                Active
               </span>
               <button
                 type="button"
@@ -133,26 +131,26 @@ export const AppLayout: React.FC = () => {
                   await logoutUser();
                   navigate('/login');
                 }}
-                className="text-rose-400 hover:text-rose-300 text-[11px] font-semibold hover:underline inline-flex items-center gap-1"
+                className="text-[#DC350D] hover:text-[#9B1C04] text-[11px] font-semibold hover:underline inline-flex items-center gap-1"
               >
                 Sign Out
               </button>
             </div>
           </div>
         ) : (
-          <div className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-xs">
-            <div className="text-xs font-semibold text-slate-800">Guest Session</div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Sign in with your ABHA ID or physician credentials to access health records.</div>
+          <div className="p-3 bg-white border border-[#E5E8EE] rounded-2xl shadow-2xs">
+            <div className="text-xs font-semibold text-[#181A20]">Guest Session</div>
+            <div className="text-[11px] text-[#6B7280] mt-0.5">Sign in to access verifiable health records.</div>
             <div className="mt-2 flex gap-1.5">
               <Link
                 to="/login"
-                className="flex-1 text-center py-1 text-xs font-semibold bg-slate-900 text-white rounded-md hover:bg-slate-800 transition-colors"
+                className="flex-1 text-center py-1.5 text-xs font-semibold bg-[#181A20] text-white rounded-xl hover:bg-[#2B2F38] transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="flex-1 text-center py-1 text-xs font-semibold bg-slate-100 text-slate-700 rounded-md hover:bg-slate-200 transition-colors border border-slate-200"
+                className="flex-1 text-center py-1.5 text-xs font-semibold bg-white text-[#181A20] rounded-xl hover:bg-[#F8F9FA] transition-colors border border-[#E5E8EE]"
               >
                 Register
               </Link>
@@ -161,11 +159,11 @@ export const AppLayout: React.FC = () => {
         )}
       </div>
 
-      {/* User profile / auth footer (Only displayed for authenticated sessions) */}
+      {/* User profile footer */}
       {currentUser && (
-        <div className="px-5 py-4 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="px-5 py-3.5 border-t border-[#E5E8EE] flex items-center justify-between gap-2">
           <div className="flex items-center space-x-3 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white text-xs font-bold shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#181A20] flex items-center justify-center text-white text-xs font-bold shrink-0">
               {currentUser.fullName
                 .split(' ')
                 .map((n) => n[0])
@@ -173,11 +171,11 @@ export const AppLayout: React.FC = () => {
                 .slice(0, 2)}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-slate-900 text-xs font-bold truncate leading-tight">
+              <div className="text-[#181A20] text-xs font-bold truncate leading-tight">
                 {currentUser.fullName}
               </div>
-              <div className="text-slate-400 text-[11px] truncate mt-0.5 font-mono">
-                {currentUser.mrn || currentUser.licenseNumber || currentUser.email}
+              <div className="text-[#6B7280] text-[10px] truncate mt-0.5 font-mono">
+                {currentUser.role}
               </div>
             </div>
           </div>
@@ -188,7 +186,7 @@ export const AppLayout: React.FC = () => {
               await logoutUser();
               navigate('/login');
             }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+            className="p-1.5 rounded-xl text-[#6B7280] hover:text-[#DC350D] hover:bg-[#FFEAE5] transition-colors"
             title="Log Out of MediChain"
           >
             <LogOut className="w-4 h-4" />
@@ -199,28 +197,28 @@ export const AppLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 flex font-sans">
-      {/* ── Desktop sidebar ── */}
-      <div className="hidden md:flex w-64 shrink-0 flex-col bg-white border-r border-slate-200 fixed inset-y-0 left-0 z-20">
+    <div className="min-h-screen bg-[#F7F8FA] flex font-sans">
+      {/* Desktop sidebar */}
+      <div className="hidden md:flex w-64 shrink-0 flex-col bg-white fixed inset-y-0 left-0 z-20">
         {sidebarContent}
       </div>
 
-      {/* ── Mobile sidebar overlay ── */}
+      {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 md:hidden"
           onClick={() => setSidebarOpen(false)}
         >
-          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-[#181A20]/40 backdrop-blur-sm" />
         </div>
       )}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-64 md:hidden flex flex-col bg-white border-r border-slate-200 shadow-xl transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 md:hidden flex flex-col bg-white shadow-xl transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <button
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-1"
+          className="absolute top-4 right-4 text-[#6B7280] hover:text-[#181A20] p-1"
           onClick={() => setSidebarOpen(false)}
         >
           <X className="w-5 h-5" />
@@ -228,42 +226,46 @@ export const AppLayout: React.FC = () => {
         {sidebarContent}
       </div>
 
-      {/* ── Right panel (header + main) ── */}
+      {/* Right panel (header + main) */}
       <div className="flex-1 flex flex-col md:ml-64 min-h-screen">
         {/* Top header */}
-        <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-10 flex items-center px-6 gap-4">
+        <header className="h-16 bg-white/80 backdrop-blur-md border-b border-[#E5E8EE] sticky top-0 z-10 flex items-center px-6 gap-4">
           {/* Mobile hamburger */}
           <button
-            className="md:hidden text-slate-500 hover:text-slate-900 mr-1"
+            className="md:hidden text-[#6B7280] hover:text-[#181A20] mr-1"
             onClick={() => setSidebarOpen(true)}
           >
             <Menu className="w-5 h-5" />
           </button>
 
           {/* Breadcrumb / page context */}
-          <div className="flex items-center text-xs text-slate-400 gap-1.5 font-medium">
-            <span className="text-slate-900 font-semibold">
-              {currentUser ? `${roleLabel} Portal` : 'MediCloud Health Network'}
+          <div className="flex items-center text-xs text-[#6B7280] gap-1.5 font-medium">
+            <span className="text-[#181A20] font-semibold">
+              {currentUser ? `${roleLabel} Portal` : 'MediChain Health Network'}
             </span>
             {currentUser && (
               <>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                <span className="text-slate-600 truncate max-w-[160px]">{currentUser.fullName}</span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" />
+                <span className="text-[#4B5563] truncate max-w-[160px]">{currentUser.fullName}</span>
               </>
             )}
           </div>
 
-          <div className="ml-auto flex items-center gap-2.5">
-            {/* Zero-knowledge status indicator */}
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Verifiable EHR Registry</span>
-            </span>
+          <div className="ml-auto flex items-center gap-3">
+            {/* Notification bell with soft coral dot matching mockup */}
+            <button
+              type="button"
+              className="relative p-2 rounded-xl text-[#6B7280] hover:text-[#181A20] hover:bg-[#F1F3F5] transition-colors"
+              title="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF7A59]" />
+            </button>
 
             {/* Auth navigation links */}
             {currentUser ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono font-medium bg-[#F1F3F5] text-[#374151] px-2.5 py-1 rounded-full border border-[#E5E8EE]">
                   {currentUser.mrn || currentUser.licenseNumber || currentUser.email}
                 </span>
                 <button
@@ -272,7 +274,7 @@ export const AppLayout: React.FC = () => {
                     await logoutUser();
                     navigate('/login');
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-rose-600 bg-white hover:bg-rose-50 px-2.5 py-1 rounded-lg border border-slate-200 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#DC350D] bg-white hover:bg-[#FFEAE5] px-2.5 py-1.5 rounded-xl border border-[#E5E8EE] transition-colors"
                   title="Sign Out"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -283,14 +285,14 @@ export const AppLayout: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded-lg border border-slate-200 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#181A20] hover:bg-[#F1F3F5] bg-white px-3 py-1.5 rounded-xl border border-[#E5E8EE] transition-colors"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Sign In</span>
                 </Link>
                 <Link
                   to="/register"
-                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3 py-1.5 rounded-lg transition-colors shadow-xs"
+                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#181A20] hover:bg-[#2B2F38] px-3.5 py-1.5 rounded-xl transition-colors shadow-xs"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>Register</span>
@@ -300,7 +302,7 @@ export const AppLayout: React.FC = () => {
 
             {/* Avatar - only when authenticated */}
             {currentUser && (
-              <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-white text-xs font-bold ml-1">
+              <div className="w-8 h-8 rounded-full bg-[#181A20] flex items-center justify-center text-white text-xs font-bold ml-1">
                 {currentUser.fullName
                   .split(' ')
                   .map((n) => n[0])
@@ -317,11 +319,11 @@ export const AppLayout: React.FC = () => {
         </main>
 
         {/* Footer */}
-        <footer className="bg-white border-t border-slate-200 py-3.5 px-8 flex items-center justify-between text-xs text-slate-400">
-          <span>MediCloud EHR &amp; MediChain ABDM Health Network &bull; Standards-compliant with EHR Guidelines of India &copy; 2026</span>
+        <footer className="bg-white border-t border-[#E5E8EE] py-3.5 px-8 flex items-center justify-between text-xs text-[#6B7280]">
+          <span>MediChain Health Network &bull; Clinical EHR Platform &copy; 2026</span>
           <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-            ABDM Privacy Layer Active
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2D7F4E] inline-block" />
+            Verified Cryptographic Records Active
           </span>
         </footer>
       </div>

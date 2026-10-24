@@ -24,11 +24,11 @@ const DoodleHeartbeat = () => (
   <svg
     viewBox="0 0 80 24"
     fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
+    stroke="#207286"
+    strokeWidth="1.75"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="w-20 h-6 text-blue-300"
+    className="w-20 h-6 text-[#207286]"
     aria-hidden="true"
   >
     <polyline points="0,12 12,12 16,4 20,20 24,8 28,16 32,12 80,12" />
@@ -92,7 +92,7 @@ export const PatientOverview: React.FC = () => {
 
   const handleRevokeConsent = async (requestId: string) => {
     try {
-      await apiClient.respondToAssociation(requestId, 'REJECT');
+      await apiClient.revokeAssociation(requestId);
     } catch (err) {
       console.warn('Backend association revoke notice:', err);
     }
@@ -108,81 +108,46 @@ export const PatientOverview: React.FC = () => {
   const labReports = docs.filter((d) => d.category === 'LAB_REPORT');
   const activePrescriptions = prescriptions.filter((d) => d.status === 'FINALIZED');
 
-  const stats = [
-    {
-      label: 'Total Records',
-      value: docs.length,
-      sub: 'All sealed records',
-      icon: FolderLock,
-      color: 'text-slate-600',
-      bg: 'bg-slate-100',
-    },
-    {
-      label: 'Active Prescriptions',
-      value: activePrescriptions.length,
-      sub: 'Valid clinical regimens',
-      icon: Pill,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-    },
-    {
-      label: 'Lab Reports',
-      value: labReports.length,
-      sub: 'Validated diagnostic tests',
-      icon: FlaskConical,
-      color: 'text-teal-600',
-      bg: 'bg-teal-50',
-    },
-    {
-      label: 'Correction Requests',
-      value: corrections.length,
-      sub: 'Separate audit records',
-      icon: Clock,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
-    },
-  ];
-
   return (
     <div className="space-y-6">
 
       {/* ── Patient profile card ── */}
-      <div className="mc-card p-5">
+      <div className="mc-card p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {/* Avatar */}
-            <div className="w-12 h-12 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center text-base shrink-0 select-none">
+            <div className="w-12 h-12 rounded-2xl bg-[#181A20] text-white font-bold flex items-center justify-center text-base shrink-0 select-none shadow-xs">
               {activePatient.fullName.split(' ').map((n) => n[0]).join('').slice(0, 2)}
             </div>
             <div>
-              <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <h1 className="mc-page-title">{activePatient.fullName}</h1>
-                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                <span className="mc-pill">
                   {activePatient.mrn}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B7280] mt-1.5">
                 <span>DOB: {activePatient.dateOfBirth}</span>
-                <span className="text-slate-300">|</span>
+                <span className="text-[#D1D5DB]">•</span>
                 <span>Blood: {activePatient.bloodType}</span>
-                <span className="text-slate-300">|</span>
-                <span className="text-amber-700 font-semibold">
+                <span className="text-[#D1D5DB]">•</span>
+                <span className="text-[#8A5314] font-semibold bg-[#FDE88E]/50 px-2 py-0.5 rounded-md border border-[#FBD85E]/60">
                   Allergies: {activePatient.allergies.join(', ')}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <DoodleHeartbeat />
             <Link to="/patient/records">
-              <button className="mc-btn-outline text-xs px-3 py-1.5 h-8">
+              <button className="mc-btn-outline text-xs px-3.5 py-2">
                 <FolderLock className="w-3.5 h-3.5" />
                 Medical Folder
               </button>
             </Link>
             <Link to="/verify">
-              <button className="mc-btn-primary text-xs px-3 py-1.5 h-8">
+              <button className="mc-btn-primary text-xs px-3.5 py-2">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Verify Document
               </button>
@@ -193,75 +158,140 @@ export const PatientOverview: React.FC = () => {
 
       {/* ── Pending Requests High-Priority Banner ── */}
       {pendingRequests.length > 0 && (
-        <div className="p-4 rounded-xl border-2 border-amber-400 bg-amber-50 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div className="mc-card-butter p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-[#653812] text-[#FDE88E] flex items-center justify-center shrink-0 shadow-xs">
               <Clock className="w-5 h-5 animate-pulse" />
             </div>
             <div>
-              <div className="text-sm font-bold text-amber-950 flex items-center gap-2">
+              <div className="text-sm font-bold text-[#653812] flex items-center gap-2">
                 <span>Action Required: Digital Consent Request ({pendingRequests.length})</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900 uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FBD85E] text-[#653812] uppercase tracking-wider">
                   Needs Decision
                 </span>
               </div>
-              <p className="text-xs text-amber-800 mt-0.5">
-                A healthcare professional or diagnostic laboratory has requested access. Choose whether to accept (Create Only or Full Access) or reject below.
+              <p className="text-xs text-[#8A5314] mt-0.5">
+                A healthcare professional or diagnostic laboratory has requested access to issue records.
               </p>
             </div>
           </div>
           <a
             href="#consent-section"
-            className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0 transition-colors shadow-2xs"
+            className="px-4 py-2 rounded-xl bg-[#181A20] hover:bg-[#2B2F38] text-white text-xs font-semibold shrink-0 transition-colors shadow-2xs"
           >
-            Review & Decide Now ↓
+            Review &amp; Decide Now ↓
           </a>
         </div>
       )}
 
-      {/* ── Stat row ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {stats.map((s) => {
-          const Icon = s.icon;
-          return (
-            <div key={s.label} className="mc-card p-4 flex items-center gap-3 hover:border-slate-300 transition-colors">
-              <div className={`w-9 h-9 rounded-lg ${s.bg} ${s.color} flex items-center justify-center shrink-0`}>
-                <Icon className="w-4.5 h-4.5" strokeWidth={1.75} />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-slate-900 leading-none">{s.value}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5 leading-tight">{s.label}</div>
-              </div>
+      {/* ── Stat row with signature pastel colors matching the mockup ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Active Prescriptions (Mint) */}
+        <div className="mc-card-mint p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#163925] uppercase tracking-wider">
+              Active Prescriptions
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-white/80 text-[#163925] flex items-center justify-center shadow-2xs">
+              <Pill className="w-4.5 h-4.5" />
             </div>
-          );
-        })}
+          </div>
+          <div className="mt-4">
+            <div className="text-3xl font-extrabold text-[#163925] tracking-tight">
+              {activePrescriptions.length}
+            </div>
+            <div className="text-[11px] text-[#2D7F4E] font-medium mt-1">
+              Valid clinical regimens
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2: Total Records (Sky) */}
+        <div className="mc-card-sky p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#133842] uppercase tracking-wider">
+              Total Records
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-white/80 text-[#133842] flex items-center justify-center shadow-2xs">
+              <FolderLock className="w-4.5 h-4.5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="text-3xl font-extrabold text-[#133842] tracking-tight">
+              {docs.length}
+            </div>
+            <div className="text-[11px] text-[#207286] font-medium mt-1">
+              All sealed health documents
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Lab Reports (Buttercup) */}
+        <div className="mc-card-butter p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#653812] uppercase tracking-wider">
+              Lab Reports
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-white/80 text-[#653812] flex items-center justify-center shadow-2xs">
+              <FlaskConical className="w-4.5 h-4.5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="text-3xl font-extrabold text-[#653812] tracking-tight">
+              {labReports.length}
+            </div>
+            <div className="text-[11px] text-[#8A5314] font-medium mt-1">
+              Validated diagnostic tests
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Correction Requests (Clean White & Ink) */}
+        <div className="mc-card p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#4B5563] uppercase tracking-wider">
+              Correction Requests
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-[#F1F3F5] text-[#181A20] flex items-center justify-center">
+              <Clock className="w-4.5 h-4.5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="text-3xl font-extrabold text-[#181A20] tracking-tight">
+              {corrections.length}
+            </div>
+            <div className="text-[11px] text-[#6B7280] font-medium mt-1">
+              Separate audit trails
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* ── ABDM Digital Health Consent Manager ── */}
-      <div id="consent-section" className="mc-card p-5 space-y-4 border-blue-200 bg-gradient-to-br from-white via-white to-blue-50/30">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
-              <Shield className="w-4 h-4" />
+      {/* ── Digital Health Consent Manager ── */}
+      <div id="consent-section" className="mc-card p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E5E8EE]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#C0E6EE] text-[#133842] flex items-center justify-center">
+              <Shield className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                ABDM Digital Health Consent & Provider Access Requests
+              <h2 className="text-sm font-bold text-[#181A20]">
+                Digital Health Consent &amp; Provider Access Requests
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#6B7280] mt-0.5">
                 Control which healthcare professionals can access your medical records or issue new prescriptions.
               </p>
             </div>
           </div>
-          <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
-            ABDM Consent Manager
+          <span className="mc-pill text-[#133842] bg-[#C0E6EE]/50 border-[#97D5E2] self-start sm:self-auto">
+            Consent Manager
           </span>
         </div>
 
         {/* Pending Access Requests */}
         {pendingRequests.length === 0 && activeConsents.length === 0 ? (
-          <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-4 bg-[#F8F9FA] rounded-2xl border border-[#E5E8EE] text-xs text-[#4B5563] flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#2D7F4E] shrink-0" />
             <span>No pending access requests. Your health data is securely locked.</span>
           </div>
         ) : (
@@ -269,8 +299,8 @@ export const PatientOverview: React.FC = () => {
             {pendingRequests.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
+                  <span className="text-xs font-bold text-[#653812] uppercase tracking-wider flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#C77C0B] animate-pulse" />
                     Pending Consent Requests ({pendingRequests.length})
                   </span>
                 </div>
@@ -280,52 +310,52 @@ export const PatientOverview: React.FC = () => {
                   return (
                     <div
                       key={req.id}
-                      className="p-4 rounded-xl border border-amber-300 bg-amber-50/60 space-y-3 shadow-2xs"
+                      className="p-5 rounded-2xl border border-[#FBD85E] bg-[#FDE88E]/30 space-y-3.5 shadow-2xs"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div className="flex items-start gap-3">
-                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${isDoc ? 'bg-blue-100 text-blue-700' : 'bg-teal-100 text-teal-700'}`}>
-                            {isDoc ? <Stethoscope className="w-4.5 h-4.5" /> : <FlaskConical className="w-4.5 h-4.5" />}
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isDoc ? 'bg-[#C0E6EE] text-[#133842]' : 'bg-[#D4EEDB] text-[#163925]'}`}>
+                            {isDoc ? <Stethoscope className="w-5 h-5" /> : <FlaskConical className="w-5 h-5" />}
                           </div>
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-slate-900">
+                              <span className="text-sm font-bold text-[#181A20]">
                                 {req.providerName}
                               </span>
                               <Badge status={isDoc ? 'info' : 'neutral'} variant="subtle" className="text-[10px]">
                                 {isDoc ? 'Physician' : 'Diagnostic Lab'}
                               </Badge>
-                              <span className="text-[11px] font-mono text-slate-500">
+                              <span className="text-[11px] font-mono text-[#6B7280]">
                                 {req.providerLicense}
                               </span>
                             </div>
-                            <div className="text-xs text-slate-600 mt-0.5">
+                            <div className="text-xs text-[#4B5563] mt-0.5">
                               {req.providerOrg}
                             </div>
-                            <div className="text-xs text-amber-900 mt-1 font-medium bg-amber-100/60 px-2.5 py-1 rounded-md inline-block">
+                            <div className="text-xs text-[#653812] mt-1.5 font-medium bg-[#FDE88E]/60 px-2.5 py-1 rounded-lg inline-block border border-[#FBD85E]/70">
                               Purpose: {req.purpose}
                             </div>
                           </div>
                         </div>
 
-                        <div className="text-[11px] text-slate-400 shrink-0 sm:text-right font-mono">
+                        <div className="text-[11px] text-[#6B7280] shrink-0 sm:text-right font-mono">
                           Requested {new Date(req.requestedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
 
                       {/* Patient Decision Choices */}
-                      <div className="pt-2 border-t border-amber-200/80">
-                        <div className="text-[11px] font-semibold text-slate-700 mb-2">
+                      <div className="pt-3 border-t border-[#FBD85E]/70">
+                        <div className="text-[11px] font-semibold text-[#181A20] mb-2.5">
                           Select Access Level to Grant:
                         </div>
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                           {/* Option 1: Create Only */}
                           <button
                             type="button"
                             onClick={() => handleConsentDecision(req.id, 'GRANT_CREATE_ONLY')}
-                            className="flex-1 px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-blue-300 text-blue-900 hover:bg-blue-50 hover:border-blue-400 transition-colors shadow-2xs text-left sm:text-center flex items-center justify-center gap-1.5"
+                            className="flex-1 px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-white border border-[#E5E8EE] text-[#181A20] hover:bg-[#F8F9FA] hover:border-[#D1D5DB] transition-colors shadow-2xs text-left sm:text-center flex items-center justify-center gap-1.5"
                           >
-                            <Lock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                            <Lock className="w-3.5 h-3.5 text-[#207286] shrink-0" />
                             <span>Allow to create only new prescription or report</span>
                           </button>
 
@@ -333,9 +363,9 @@ export const PatientOverview: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleConsentDecision(req.id, 'GRANT_FULL_ACCESS')}
-                            className="flex-1 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-2xs text-left sm:text-center flex items-center justify-center gap-1.5"
+                            className="flex-1 px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-[#181A20] text-white hover:bg-[#2B2F38] transition-colors shadow-2xs text-left sm:text-center flex items-center justify-center gap-1.5"
                           >
-                            <Unlock className="w-3.5 h-3.5 shrink-0" />
+                            <Unlock className="w-3.5 h-3.5 text-[#D4EEDB] shrink-0" />
                             <span>Share all previous reports and create new report</span>
                           </button>
 
@@ -343,7 +373,7 @@ export const PatientOverview: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleConsentDecision(req.id, 'REJECT')}
-                            className="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 transition-colors shadow-2xs"
+                            className="px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-[#FFEAE5] border border-[#FFC8BD] text-[#DC350D] hover:bg-[#FFD7CE] transition-colors shadow-2xs"
                           >
                             Decline
                           </button>
@@ -357,8 +387,8 @@ export const PatientOverview: React.FC = () => {
 
             {/* Active Consents */}
             {activeConsents.length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+              <div className="space-y-2 pt-2 border-t border-[#E5E8EE]">
+                <span className="text-xs font-bold text-[#4B5563] uppercase tracking-wider block">
                   Active Provider Consents ({activeConsents.length})
                 </span>
 
@@ -366,21 +396,21 @@ export const PatientOverview: React.FC = () => {
                   {activeConsents.map((consent) => (
                     <div
                       key={consent.id}
-                      className="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-3 text-xs"
+                      className="p-3.5 bg-white rounded-2xl border border-[#E5E8EE] flex items-center justify-between gap-3 text-xs shadow-2xs"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-slate-900 truncate">
+                        <div className="font-bold text-[#181A20] truncate">
                           {consent.providerName}
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate">
+                        <div className="text-[11px] text-[#6B7280] truncate">
                           {consent.providerOrg}
                         </div>
-                        <div className="mt-1">
+                        <div className="mt-1.5">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                               consent.scope === 'CREATE_ONLY'
-                                ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                                : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                ? 'bg-[#FDE88E] text-[#653812] border border-[#FBD85E]'
+                                : 'bg-[#D4EEDB] text-[#163925] border border-[#B8E3C3]'
                             }`}
                           >
                             {consent.scope === 'CREATE_ONLY'
@@ -393,7 +423,7 @@ export const PatientOverview: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleRevokeConsent(consent.id)}
-                        className="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-md shrink-0 transition-colors"
+                        className="px-3 py-1.5 text-xs font-semibold text-[#DC350D] hover:bg-[#FFEAE5] border border-[#FFC8BD] rounded-xl shrink-0 transition-colors"
                       >
                         Revoke Access
                       </button>
@@ -408,11 +438,11 @@ export const PatientOverview: React.FC = () => {
 
       {/* ── Recent records table ── */}
       <div className="mc-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Recent Clinical Records</h2>
+        <div className="px-6 py-4 border-b border-[#E5E8EE] flex items-center justify-between">
+          <h2 className="text-sm font-bold text-[#181A20]">Recent Clinical Records</h2>
           <Link
             to="/patient/records"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1"
+            className="text-xs font-semibold text-[#181A20] hover:text-[#207286] inline-flex items-center gap-1"
           >
             View all <ArrowRight className="w-3 h-3" />
           </Link>
@@ -433,14 +463,14 @@ export const PatientOverview: React.FC = () => {
             </thead>
             <tbody>
               {docs.map((doc) => (
-                <tr key={doc.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="mc-td font-mono text-xs text-slate-600">{doc.documentNumber}</td>
+                <tr key={doc.id} className="hover:bg-[#F8F9FA] transition-colors">
+                  <td className="mc-td font-mono text-xs text-[#4B5563]">{doc.documentNumber}</td>
                   <td className="mc-td">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                         doc.category === 'PRESCRIPTION'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-100'
-                          : 'bg-teal-50 text-teal-700 border border-teal-100'
+                          ? 'bg-[#C0E6EE] text-[#133842] border border-[#97D5E2]'
+                          : 'bg-[#D4EEDB] text-[#163925] border border-[#B8E3C3]'
                       }`}
                     >
                       {doc.category === 'PRESCRIPTION' ? (
@@ -451,7 +481,7 @@ export const PatientOverview: React.FC = () => {
                       {doc.category === 'PRESCRIPTION' ? 'Prescription' : 'Lab Report'}
                     </span>
                   </td>
-                  <td className="mc-td font-semibold text-slate-900 text-xs">{doc.title}</td>
+                  <td className="mc-td font-semibold text-[#181A20] text-xs">{doc.title}</td>
                   <td className="mc-td">
                     <div className="text-xs font-medium text-slate-800">{doc.issuerName}</div>
                     <div className="text-[11px] text-slate-400">{doc.issuerOrg}</div>

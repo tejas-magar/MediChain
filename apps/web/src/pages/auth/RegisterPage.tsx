@@ -179,10 +179,10 @@ export const RegisterPage: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-xs font-bold tracking-wider uppercase text-slate-300">
-                    ABDM Digital Health ID
+                    Digital Health ID
                   </div>
                   <div className="text-[10px] text-emerald-400 font-mono">
-                    Ayushman Bharat Verifiable Health Profile
+                    Verifiable Health Profile
                   </div>
                 </div>
               </div>
@@ -323,13 +323,13 @@ export const RegisterPage: React.FC = () => {
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold mb-3.5 shadow-xs">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>ABDM • Ayushman Bharat Digital Mission Compatible</span>
+          <span>MediChain • Privacy-Preserving Health Network</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
           Register on MediChain Health Registry
         </h1>
         <p className="text-slate-500 text-sm mt-1.5 max-w-md mx-auto">
-          Choose your clinical role to begin. Unique ABHA Patient IDs are generated automatically with cryptographic verification.
+          Choose your clinical role to begin. Unique Patient Health IDs are generated automatically with cryptographic verification.
         </p>
       </div>
 
@@ -348,18 +348,18 @@ export const RegisterPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => handleRoleChange(tab.id as UserRole)}
-              className={`p-3.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-2 ${
+              className={`p-4 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-2 ${
                 isSelected
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-slate-900/10'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50/80'
+                  ? 'bg-[#181A20] text-white border-[#181A20] shadow-sm ring-2 ring-[#181A20]/10'
+                  : 'bg-white text-[#4B5563] border-[#E5E8EE] hover:border-[#D1D5DB] hover:bg-[#F8F9FA]'
               }`}
             >
-              <TabIcon className={`w-5 h-5 ${isSelected ? 'text-emerald-400' : 'text-slate-500'}`} />
+              <TabIcon className={`w-5 h-5 ${isSelected ? 'text-[#D4EEDB]' : 'text-[#6B7280]'}`} />
               <div>
                 <div className="text-xs font-bold leading-none">{tab.label}</div>
                 <div
                   className={`text-[10px] mt-1 font-normal ${
-                    isSelected ? 'text-slate-300' : 'text-slate-400'
+                    isSelected ? 'text-[#D1D5DB]' : 'text-[#9CA3AF]'
                   }`}
                 >
                   {tab.sub}
@@ -371,25 +371,25 @@ export const RegisterPage: React.FC = () => {
       </div>
 
       {/* Registration Form Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+      <div className="mc-card p-6 sm:p-8">
         {errorMessage && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-3">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 rounded-2xl bg-[#FFEAE5] border border-[#FFC8BD] text-[#DC350D] text-xs flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-[#DC350D] shrink-0 mt-0.5" />
             <div className="font-semibold">{errorMessage}</div>
           </div>
         )}
 
         {/* Auto ID Notice for Patient */}
         {activeRole === 'PATIENT' && (
-          <div className="mb-6 p-4 rounded-xl bg-emerald-50/80 border border-emerald-200/90 text-emerald-900 text-xs flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 rounded-2xl bg-[#D4EEDB]/50 border border-[#B8E3C3] text-[#163925] text-xs flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#2D7F4E] shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-emerald-950">
-                Automatic Unique ABHA ID &amp; Patient MRN Generation
+              <div className="font-bold text-[#163925]">
+                Automatic Unique Health ID &amp; Patient MRN Generation
               </div>
-              <div className="text-emerald-800 text-[11px] mt-0.5">
-                Upon registration, a unique Ayushman Bharat Health Account (ABHA) ID (e.g.{' '}
-                <span className="font-mono font-semibold">ABHA-2026-XXXX-XXXX</span>) will be automatically assigned to you. You can use this ID to sign in and share verified medical folders with doctors and labs.
+              <div className="text-[#2D7F4E] text-[11px] mt-0.5">
+                Upon registration, a unique Health ID / Patient MRN (e.g.{' '}
+                <span className="font-mono font-semibold">MRN-2026-XXXX-XXXX</span>) will be automatically assigned to you. You can use this ID to sign in and share verified medical folders with doctors and labs.
               </div>
             </div>
           </div>
@@ -397,13 +397,13 @@ export const RegisterPage: React.FC = () => {
 
         {/* Doctor Key Provisioning Notice */}
         {activeRole === 'DOCTOR' && (
-          <div className="mb-6 p-4 rounded-xl bg-blue-50/80 border border-blue-200/90 text-blue-900 text-xs flex items-start gap-3">
-            <Award className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 rounded-2xl bg-[#C0E6EE]/50 border border-[#97D5E2] text-[#133842] text-xs flex items-start gap-3">
+            <Award className="w-5 h-5 text-[#207286] shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-blue-950">
+              <div className="font-bold text-[#133842]">
                 Physician Credentialing (NMC / State Medical Council)
               </div>
-              <div className="text-blue-800 text-[11px] mt-0.5">
+              <div className="text-[#207286] text-[11px] mt-0.5">
                 Registered with the National Medical Commission (NMC) or State Medical Council. An authorized RSA-2048 signing keypair will be provisioned automatically for digitally signing prescriptions.
               </div>
             </div>
@@ -412,10 +412,10 @@ export const RegisterPage: React.FC = () => {
 
         {/* Lab Key Provisioning Notice */}
         {activeRole === 'TESTING_LAB' && (
-          <div className="mb-6 p-4 rounded-xl bg-purple-50/80 border border-purple-200/90 text-purple-900 text-xs flex items-start gap-3">
-            <FlaskConical className="w-5 h-5 text-purple-600 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 rounded-2xl bg-[#FDE88E]/50 border border-[#FBD85E] text-[#653812] text-xs flex items-start gap-3">
+            <FlaskConical className="w-5 h-5 text-[#C77C0B] shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-purple-950">
+              <div className="font-bold text-[#653812]">
                 Diagnostic Laboratory Accreditation (NABL / ICMR)
               </div>
               <div className="text-purple-800 text-[11px] mt-0.5">
@@ -666,7 +666,7 @@ export const RegisterPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white font-semibold rounded-lg text-sm transition-all duration-150 flex items-center justify-center gap-2 shadow-sm"
+              className="w-full py-3.5 px-4 bg-[#181A20] hover:bg-[#2B2F38] disabled:bg-[#9CA3AF] text-white font-semibold rounded-xl text-sm transition-all duration-150 flex items-center justify-center gap-2 shadow-xs"
             >
               {isLoading ? (
                 <>

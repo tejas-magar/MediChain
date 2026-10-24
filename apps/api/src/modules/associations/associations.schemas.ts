@@ -28,6 +28,10 @@ export const respondAccessSchema = z.object({
   }),
 });
 
+export const revokeAssociationSchema = z.object({
+  reason: z.string().trim().optional(),
+});
+
 export type PatientLookupInput = z.infer<typeof patientLookupSchema>;
 export type CreateAssociationInput = z.infer<typeof createAssociationSchema>;
 export type RequestAccessInput = z.infer<typeof requestAccessSchema>;

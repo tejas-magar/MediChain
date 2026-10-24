@@ -1,5 +1,4 @@
 import bcrypt from 'bcrypt';
-import crypto from 'crypto';
 import { UserRole, AssociationStatus, DocumentCategory, DocumentStatus, AuditAction, CorrectionStatus } from '@prisma/client';
 import { prisma } from './lib/prisma.js';
 import { keystoreService } from './lib/keystore.js';
@@ -115,7 +114,7 @@ export async function seedDatabase() {
   keystoreService.saveIssuerKey(lab.id, labKey.privateKeyPem);
   console.log(`✅ [User] Seeded Sample Lab: ${lab.fullName} (${lab.licenseNumber})`);
 
-  // 5. Clinical Associations (ABDM Consent)
+  // 5. Clinical Associations (Digital Health Consent)
   const doctorAssoc = await prisma.patientAssociation.upsert({
     where: {
       patientId_providerId: {

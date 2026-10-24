@@ -8,47 +8,60 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased font-sans;
+    @apply bg-[#F7F8FA] text-[#181A20] antialiased font-sans;
     min-height: 100vh;
   }
 
   *:focus-visible {
-    @apply outline-none ring-2 ring-blue-500 ring-offset-2 ring-offset-white;
+    @apply outline-none ring-2 ring-[#58B6CA] ring-offset-2 ring-offset-white;
   }
 }
 
 @layer components {
   /* ── Sidebar nav links ── */
   .mc-sidebar-link {
-    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 cursor-pointer select-none text-blue-100/80 hover:text-white hover:bg-white/10;
+    @apply flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-150 cursor-pointer select-none text-[#4B5563] hover:text-[#181A20] hover:bg-[#F1F3F5];
   }
 
   .mc-sidebar-link.active {
-    @apply bg-white/15 text-white font-semibold;
+    @apply bg-[#181A20] text-white font-semibold shadow-sm;
   }
 
-  /* ── Clean card used across pages ── */
+  /* ── Clean cards used across pages ── */
   .mc-card {
-    @apply bg-white rounded-xl border border-slate-200 shadow-sm;
+    @apply bg-white rounded-2xl border border-[#E5E8EE] shadow-card transition-all duration-150;
+  }
+
+  /* ── Signature pastel cards from color scheme ── */
+  .mc-card-mint {
+    @apply bg-[#D4EEDB] text-[#163925] border border-[#B8E3C3]/70 rounded-2xl shadow-card;
+  }
+
+  .mc-card-sky {
+    @apply bg-[#C0E6EE] text-[#133842] border border-[#97D5E2]/70 rounded-2xl shadow-card;
+  }
+
+  .mc-card-butter {
+    @apply bg-[#FDE88E] text-[#653812] border border-[#FBD85E]/70 rounded-2xl shadow-card;
   }
 
   /* ── Page title ── */
   .mc-page-title {
-    @apply text-xl font-bold text-slate-900 tracking-tight;
+    @apply text-xl sm:text-2xl font-bold text-[#181A20] tracking-tight;
   }
 
   .mc-page-sub {
-    @apply text-sm text-slate-500 mt-0.5;
+    @apply text-xs sm:text-sm text-[#6B7280] mt-0.5;
   }
 
   /* ── Table header cell ── */
   .mc-th {
-    @apply py-3 px-4 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200 text-left;
+    @apply py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#6B7280] bg-[#F8F9FA] border-b border-[#E5E8EE] text-left;
   }
 
   /* ── Table body cell ── */
   .mc-td {
-    @apply py-3.5 px-4 text-sm text-slate-700 border-b border-slate-100 last:border-0;
+    @apply py-3.5 px-4 text-sm text-[#374151] border-b border-[#F1F3F5] last:border-0;
   }
 
   /* ── Stat card ── */
@@ -56,18 +69,29 @@
     @apply mc-card p-5 flex items-center gap-4;
   }
 
-  /* ── Primary button (blue, matches sidebar accent) ── */
+  /* ── Primary button (deep ink/black from mockup) ── */
   .mc-btn-primary {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 transition-colors duration-150 shadow-sm select-none;
+    @apply inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#181A20] text-white hover:bg-[#2B2F38] active:bg-[#111317] transition-all duration-150 shadow-sm select-none;
   }
 
   /* ── Outline button ── */
   .mc-btn-outline {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 transition-colors duration-150 shadow-sm select-none;
+    @apply inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-[#181A20] border border-[#E5E8EE] hover:bg-[#F8F9FA] hover:border-[#D1D5DB] active:bg-[#F1F3F5] transition-all duration-150 shadow-sm select-none;
+  }
+
+  /* ── Pill badge from mockup ── */
+  .mc-pill {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white text-[#181A20] border border-black/10 shadow-sm;
   }
 }
 
 @layer utilities {
+  .shadow-2xs {
+    box-shadow: 0 1px 2px 0 rgba(24, 26, 32, 0.03);
+  }
+  .shadow-xs {
+    box-shadow: 0 1px 2px 0 rgba(24, 26, 32, 0.05);
+  }
   /* Hide scrollbar but keep scroll functionality */
   .scrollbar-none {
     -ms-overflow-style: none;

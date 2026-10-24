@@ -118,7 +118,7 @@ export const PatientFolder: React.FC = () => {
       clinicalData: newCategory === 'PRESCRIPTION' || newCategory === 'CONSULTATION'
         ? {
             diagnosis: newTitle,
-            treatmentPlan: 'Sealed clinical record registered in EHR registry.',
+            treatmentPlan: 'Sealed clinical record.',
             medications: [],
             dispenseAsWritten: false,
             patientAllergiesAcknowledged: true,

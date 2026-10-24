@@ -10,6 +10,7 @@ import {
   LogIn,
   Clock,
   ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
 import { mockService } from '../../services/mockService';
@@ -119,13 +120,8 @@ export const CreateLabReport: React.FC = () => {
 
   const checkConsentStatus = async () => {
     const providerId = currentUser ? currentUser.id : activeLab.id;
-    const mockStatus = mockService.getConsentStatus(selectedPatient.id, providerId, selectedPatient.mrn);
-    if (mockStatus.status === 'ACTIVE') {
-      setConsentStatus('ACTIVE');
-      setConsentScope(mockStatus.scope);
-      return;
-    }
 
+    // Check live database association status first
     try {
       const res = await apiClient.getAssociationStatus(selectedPatient.id);
       if (res && res.status) {
@@ -143,21 +139,29 @@ export const CreateLabReport: React.FC = () => {
               confirmedAt: res.confirmedAt,
             },
           ]);
+          return;
         } else if (res.status === 'PENDING_CONFIRMATION') {
           setConsentStatus('PENDING');
           setConsentScope(undefined);
-        } else if (res.status === 'REVOKED') {
+          return;
+        } else if (res.status === 'REVOKED' || res.status === 'EXPIRED') {
           setConsentStatus('REVOKED');
           setConsentScope(undefined);
+          mockService.revokeConsentForPatientProvider(selectedPatient.id, providerId, selectedPatient.mrn);
+          return;
+        } else if (res.status === 'NONE') {
+          setConsentStatus('NONE');
+          setConsentScope(undefined);
+          return;
         }
-      } else {
-        setConsentStatus(mockStatus.status);
-        setConsentScope(mockStatus.scope);
       }
     } catch {
-      setConsentStatus(mockStatus.status);
-      setConsentScope(mockStatus.scope);
+      // Backend request failed or offline; fall back to local mockService
     }
+
+    const mockStatus = mockService.getConsentStatus(selectedPatient.id, providerId, selectedPatient.mrn);
+    setConsentStatus(mockStatus.status);
+    setConsentScope(mockStatus.scope);
   };
 
   useEffect(() => {
@@ -620,16 +624,16 @@ export const CreateLabReport: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* ABDM Patient Consent & Access Authorization Card */}
+        {/* Patient Consent & Access Authorization Card */}
         <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/20">
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-blue-600" />
                 <div>
-                  <CardTitle>Patient Digital Health Consent (ABDM Gateway)</CardTitle>
+                  <CardTitle>Patient Digital Health Consent & Authorization</CardTitle>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Consent-driven clinical access per Ayushman Bharat Digital Mission & MediChain integrity framework.
+                    Consent-driven clinical access per MediChain privacy & integrity framework.
                   </p>
                 </div>
               </div>
@@ -741,6 +745,36 @@ export const CreateLabReport: React.FC = () => {
                     onClick={checkConsentStatus}
                   >
                     Refresh Status
+                  </Button>
+                </div>
+              </div>
+            ) : consentStatus === 'REVOKED' ? (
+              <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-3 text-rose-900 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <div className="font-bold flex items-center gap-2 text-sm text-rose-950">
+                    <AlertTriangle className="w-4.5 h-4.5 text-rose-600" />
+                    <span>Patient Access Revoked</span>
+                  </div>
+                  <Badge variant="danger" className="text-xs">
+                    Access Denied / Revoked
+                  </Badge>
+                </div>
+                <p className="text-xs text-rose-800 leading-relaxed">
+                  <strong>{selectedPatient.fullName}</strong> has revoked access to their medical records. To issue a new diagnostic lab report, you must request clinical authorization again from the patient.
+                </p>
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-t border-rose-200/80">
+                  <span className="text-rose-700 font-medium">
+                    The patient will receive a notification in their portal to approve your access.
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="primary"
+                    onClick={handleSendAccessRequest}
+                    disabled={isRequestingAccess}
+                    className="shrink-0 text-xs bg-rose-700 hover:bg-rose-800 text-white"
+                  >
+                    {isRequestingAccess ? 'Dispatching...' : 'Request Patient Consent Again'}
                   </Button>
                 </div>
               </div>
