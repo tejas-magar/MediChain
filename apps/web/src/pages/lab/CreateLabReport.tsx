@@ -37,6 +37,18 @@ export const CreateLabReport: React.FC = () => {
   const { activeLab, currentUser } = useRole();
   const isGuest = !currentUser;
 
+  const defaultEmptyPatient: PatientProfile = {
+    id: '',
+    fullName: 'Select a Patient',
+    mrn: '',
+    dateOfBirth: '',
+    gender: 'Other',
+    bloodType: '',
+    allergies: [],
+    phone: '',
+    email: '',
+  };
+
   const [allPatients, setAllPatients] = useState<PatientProfile[]>(() => mockService.getPatients());
   const [selectedPatient, setSelectedPatient] = useState<PatientProfile>(() => {
     const list = mockService.getPatients();
@@ -44,7 +56,7 @@ export const CreateLabReport: React.FC = () => {
       const match = list.find((p) => p.id === initialPatientId || p.mrn === initialPatientId);
       if (match) return match;
     }
-    return list[0] as PatientProfile;
+    return list[0] || defaultEmptyPatient;
   });
 
   const [consentStatus, setConsentStatus] = useState<'NONE' | 'PENDING' | 'ACTIVE' | 'REVOKED'>('NONE');
@@ -99,6 +111,8 @@ export const CreateLabReport: React.FC = () => {
                 }
               }).catch(() => {});
             }
+          } else {
+            setSelectedPatient((prev) => (prev && prev.id ? prev : combined[0] || defaultEmptyPatient));
           }
         }
       })
@@ -121,7 +135,15 @@ export const CreateLabReport: React.FC = () => {
   const checkConsentStatus = async () => {
     const providerId = currentUser ? currentUser.id : activeLab.id;
 
-    // Check live database association status first
+    // First check local mock state to see if patient has revoked access in client store
+    const mockStatus = mockService.getConsentStatus(selectedPatient.id, providerId, selectedPatient.mrn);
+    if (mockStatus.status === 'REVOKED') {
+      setConsentStatus('REVOKED');
+      setConsentScope(undefined);
+      return;
+    }
+
+    // Check live database association status
     try {
       const res = await apiClient.getAssociationStatus(selectedPatient.id);
       if (res && res.status) {
@@ -159,23 +181,30 @@ export const CreateLabReport: React.FC = () => {
       // Backend request failed or offline; fall back to local mockService
     }
 
-    const mockStatus = mockService.getConsentStatus(selectedPatient.id, providerId, selectedPatient.mrn);
     setConsentStatus(mockStatus.status);
     setConsentScope(mockStatus.scope);
   };
 
   useEffect(() => {
     checkConsentStatus();
-  }, [selectedPatient, currentUser, activeLab]);
 
-  // Periodic polling when PENDING so as soon as patient approves in their portal, this page unlocks automatically
-  useEffect(() => {
-    if (consentStatus !== 'PENDING') return;
+    // Continuous real-time polling every 2s so revocation or approval reflects instantly
     const interval = setInterval(() => {
       checkConsentStatus();
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [consentStatus, selectedPatient, currentUser, activeLab]);
+    }, 2000);
+
+    const handleConsentEvent = () => {
+      checkConsentStatus();
+    };
+    window.addEventListener('medichain_consent_changed', handleConsentEvent);
+    window.addEventListener('storage', handleConsentEvent);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('medichain_consent_changed', handleConsentEvent);
+      window.removeEventListener('storage', handleConsentEvent);
+    };
+  }, [selectedPatient, currentUser, activeLab]);
 
   const handleSendAccessRequest = async () => {
     setIsRequestingAccess(true);
@@ -327,13 +356,6 @@ export const CreateLabReport: React.FC = () => {
       }));
 
       let targetPatientId = selectedPatient.id;
-      // Ensure active association exists with the recipient patient
-      try {
-        await apiClient.createAssociation(targetPatientId, 'Diagnostic pathology and panel reporting').catch(() => {});
-      } catch (e) {
-        console.warn('[CreateLabReport] Association check:', e);
-      }
-
       let createdId = '';
       try {
         const res = await apiClient.finalizeLabReport({
@@ -460,7 +482,6 @@ export const CreateLabReport: React.FC = () => {
                           onClick={() => {
                             setSelectedPatient(p);
                             setIsPickerOpen(false);
-                            apiClient.createAssociation(p.id, 'Diagnostic pathology intake').catch(() => {});
                           }}
                           className={`p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between ${
                             isSelected

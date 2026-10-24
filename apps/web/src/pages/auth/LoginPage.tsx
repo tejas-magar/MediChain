@@ -12,7 +12,6 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
-  Sparkles,
   ChevronRight,
 } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
@@ -26,12 +25,6 @@ interface PortalConfig {
   identifierLabel: string;
   identifierPlaceholder: string;
   icon: React.ElementType;
-  demoUser: {
-    label: string;
-    email: string;
-    pass: string;
-    meta: string;
-  };
 }
 
 const PORTALS: Record<UserRole, PortalConfig> = {
@@ -41,14 +34,8 @@ const PORTALS: Record<UserRole, PortalConfig> = {
     badge: 'ABHA & Personal Health Records',
     description: 'Access and review your verifiable medical records, active prescriptions, lab panels, and cryptographic ABHA health certificates.',
     identifierLabel: 'Email or ABHA Number / Patient ID',
-    identifierPlaceholder: 'e.g. aarav.sharma@example.in or ABHA-91-8841-1029',
+    identifierPlaceholder: 'e.g. patient@example.com or ABHA-91-8841-1029',
     icon: User,
-    demoUser: {
-      label: 'Demo Patient: Aarav Sharma (ABHA ID)',
-      email: 'aarav.sharma@example.in',
-      pass: 'Password123!',
-      meta: 'ABHA: 91-8841-1029 • New Delhi',
-    },
   },
   DOCTOR: {
     id: 'DOCTOR',
@@ -56,14 +43,8 @@ const PORTALS: Record<UserRole, PortalConfig> = {
     badge: 'Clinical EHR & Prescribing (NMC/MCI)',
     description: 'Search verified patients via ABHA ID, issue cryptographically signed prescriptions, and review longitudinal clinical folders.',
     identifierLabel: 'Physician Work Email',
-    identifierPlaceholder: 'e.g. dr.rajesh.varma@aiims.edu.in',
+    identifierPlaceholder: 'e.g. physician@hospital.org',
     icon: Stethoscope,
-    demoUser: {
-      label: 'Demo Doctor: Dr. Rajesh Varma, MD, DM',
-      email: 'dr.rajesh.varma@aiims.edu.in',
-      pass: 'Password123!',
-      meta: 'NMC-DL-2018-9412 • AIIMS New Delhi',
-    },
   },
   TESTING_LAB: {
     id: 'TESTING_LAB',
@@ -71,14 +52,8 @@ const PORTALS: Record<UserRole, PortalConfig> = {
     badge: 'Diagnostic Panel Certification (NABL/ICMR)',
     description: 'Process patient specimen test panels, record structured results, and finalize NABL-accredited diagnostic certificates.',
     identifierLabel: 'Laboratory Facility Email',
-    identifierPlaceholder: 'e.g. reference.lab@lalpathlabs.com',
+    identifierPlaceholder: 'e.g. lab@diagnostics.org',
     icon: FlaskConical,
-    demoUser: {
-      label: 'Demo Lab: Dr. Lal PathLabs',
-      email: 'reference.lab@lalpathlabs.com',
-      pass: 'Password123!',
-      meta: 'NABL-MC-88910 • ICMR Reg: 1042',
-    },
   },
 };
 
@@ -107,13 +82,6 @@ export const LoginPage: React.FC = () => {
     setActivePortal(newPortal);
     setRole(newPortal);
     setSearchParams({ portal: newPortal.toLowerCase() });
-    setErrorMessage(null);
-    setMismatchRole(null);
-  };
-
-  const fillDemoCredentials = () => {
-    setIdentifier(portal.demoUser.email);
-    setPassword(portal.demoUser.pass);
     setErrorMessage(null);
     setMismatchRole(null);
   };
@@ -243,17 +211,6 @@ export const LoginPage: React.FC = () => {
               <p className="text-xs text-[#6B7280] mt-0.5">{portal.description}</p>
             </div>
           </div>
-
-          {/* Quick Demo Fill Button */}
-          <button
-            type="button"
-            onClick={fillDemoCredentials}
-            className="inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#FDE88E]/60 text-[#653812] border border-[#FBD85E] hover:bg-[#FDE88E] transition-colors self-start sm:self-auto"
-            title="Auto-fill verified demo test account credentials"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#C77C0B]" />
-            <span>Auto-fill Demo</span>
-          </button>
         </div>
 
         {/* Mismatch Alert Banner */}
@@ -355,46 +312,23 @@ export const LoginPage: React.FC = () => {
           </div>
         </form>
 
-        {/* Demo Account Quick-Selection Card */}
-        <div className="mt-8 pt-6 border-t border-[#E5E8EE] bg-[#F7F8FA]/80 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 p-6 sm:p-8 rounded-b-2xl">
-          <div className="text-xs font-bold text-[#653812] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#C77C0B]" />
-            <span>Preset Demo Account Available</span>
-          </div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#E5E8EE] shadow-2xs">
-            <div>
-              <div className="text-xs font-bold text-[#181A20]">{portal.demoUser.label}</div>
-              <div className="text-[11px] text-[#6B7280] font-mono mt-0.5">
-                {portal.demoUser.email} • {portal.demoUser.meta}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={fillDemoCredentials}
-              className="text-xs font-semibold px-3.5 py-1.5 bg-[#FDE88E]/60 text-[#653812] border border-[#FBD85E] hover:bg-[#FDE88E] rounded-xl transition-colors shrink-0"
-            >
-              Load Credentials
-            </button>
-          </div>
-
-          {/* Registration Navigation */}
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#6B7280] gap-3">
-            <span>
-              Need a new account?{' '}
-              <Link
-                to={`/register?role=${activePortal.toLowerCase()}`}
-                className="font-bold text-[#181A20] hover:underline"
-              >
-                Register as {portal.title.replace(' Portal', '')}
-              </Link>
-            </span>
+        {/* Registration Navigation */}
+        <div className="mt-8 pt-6 border-t border-[#E5E8EE] flex flex-col sm:flex-row items-center justify-between text-xs text-[#6B7280] gap-3">
+          <span>
+            Need a new account?{' '}
             <Link
-              to="/verify"
-              className="inline-flex items-center gap-1 text-[#4B5563] hover:text-[#181A20] font-medium"
+              to={`/register?role=${activePortal.toLowerCase()}`}
+              className="font-bold text-[#181A20] hover:underline"
             >
-              Verify a QR code without logging in <ChevronRight className="w-3.5 h-3.5" />
+              Register as {portal.title.replace(' Portal', '')}
             </Link>
-          </div>
+          </span>
+          <Link
+            to="/verify"
+            className="inline-flex items-center gap-1 text-[#4B5563] hover:text-[#181A20] font-medium"
+          >
+            Verify a QR code without logging in <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
     </div>

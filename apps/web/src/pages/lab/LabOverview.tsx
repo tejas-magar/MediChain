@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FlaskConical,
@@ -10,11 +10,28 @@ import {
 } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
 import { mockService } from '../../services/mockService';
+import { apiClient } from '../../services/apiClient';
 import { Badge, Button, Card, CardHeader, CardTitle, CardContent } from '../../components/ui';
 
 export const LabOverview: React.FC = () => {
   const { activeLab } = useRole();
-  const issuedDocs = mockService.getDocumentsByIssuer(activeLab.id, activeLab.licenseNumber);
+  const [issuedDocs, setIssuedDocs] = useState(() =>
+    mockService.getDocumentsByIssuer(activeLab.id, activeLab.licenseNumber)
+  );
+
+  useEffect(() => {
+    apiClient
+      .getDocuments()
+      .then((res) => {
+        if (res.documents) {
+          mockService.syncFromBackend(res.documents);
+          setIssuedDocs(mockService.getDocumentsByIssuer(activeLab.id, activeLab.licenseNumber));
+        }
+      })
+      .catch(() => {});
+    setIssuedDocs(mockService.getDocumentsByIssuer(activeLab.id, activeLab.licenseNumber));
+  }, [activeLab.id, activeLab.licenseNumber]);
+
   const activeReports = issuedDocs.filter((d) => d.status === 'FINALIZED');
   const supersededDocs = issuedDocs.filter((d) => d.status === 'SUPERSEDED');
 

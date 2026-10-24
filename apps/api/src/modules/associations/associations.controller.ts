@@ -115,6 +115,7 @@ export class AssociationController {
   async revokeAssociation(req: Request, res: Response): Promise<void> {
     try {
       const id = req.params.id as string;
+      const providerId = (req.body?.providerId || req.query?.providerId) as string | undefined;
       const session = req.session as any;
 
       const association = await associationService.revokeAssociation(
@@ -122,7 +123,8 @@ export class AssociationController {
         session.userId as string,
         session.role as UserRole,
         req.ip,
-        req.headers['user-agent']
+        req.headers['user-agent'],
+        providerId
       );
 
       res.status(200).json({

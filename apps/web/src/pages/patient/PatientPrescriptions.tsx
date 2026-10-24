@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Pill, ShieldCheck, AlertTriangle, QrCode } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
@@ -8,9 +8,26 @@ import { PrescriptionClinicalData, MedicalDocument } from '../../types';
 import { CorrectionRequestModal } from '../../components/modals/CorrectionRequestModal';
 import { VerifyQRCodeModal } from '../../components/modals/VerifyQRCodeModal';
 
+import { apiClient } from '../../services/apiClient';
+
 export const PatientPrescriptions: React.FC = () => {
   const { activePatient } = useRole();
-  const allDocs = mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName);
+  const [allDocs, setAllDocs] = useState(() =>
+    mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName)
+  );
+
+  useEffect(() => {
+    apiClient
+      .getDocuments()
+      .then((res) => {
+        if (res.documents) {
+          mockService.syncFromBackend(res.documents);
+          setAllDocs(mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName));
+        }
+      })
+      .catch(() => {});
+  }, [activePatient.id, activePatient.mrn, activePatient.fullName]);
+
   const prescriptions = allDocs.filter((d) => d.category === 'PRESCRIPTION');
 
   const [selectedDocForCorrection, setSelectedDocForCorrection] = useState<MedicalDocument | null>(null);

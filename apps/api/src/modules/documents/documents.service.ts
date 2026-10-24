@@ -846,10 +846,17 @@ export class DocumentService {
       include: {
         issuer: {
           select: {
+            fullName: true,
             role: true,
             organization: true,
             licenseNumber: true,
             publicKeyPem: true,
+          },
+        },
+        patient: {
+          select: {
+            fullName: true,
+            mrn: true,
           },
         },
       },
@@ -895,9 +902,16 @@ export class DocumentService {
       issuerSignature: document.issuerSignature,
       signatureVerified,
       issuer: {
+        fullName: document.issuer.fullName,
         organization: document.issuer.organization,
         licenseNumber: document.issuer.licenseNumber,
         role: document.issuer.role,
+      },
+      patientName: document.patient.fullName,
+      patientMrn: document.patient.mrn,
+      patient: {
+        fullName: document.patient.fullName,
+        mrn: document.patient.mrn,
       },
       issuedAt: document.issuedAt,
       blockchainStatus: document.blockchainStatus,

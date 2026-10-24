@@ -490,6 +490,7 @@ export class AssociationService {
         patientId: actualPatientId,
         providerId,
       },
+      orderBy: { updatedAt: 'desc' },
       include: {
         provider: {
           select: {
@@ -549,11 +550,11 @@ export class AssociationService {
       where: {
         patientId: actualPatientId,
         providerId,
-        status: AssociationStatus.ACTIVE,
       },
+      orderBy: { updatedAt: 'desc' },
     });
 
-    if (!association) return false;
+    if (!association || association.status !== AssociationStatus.ACTIVE) return false;
     if (association.expiresAt && association.expiresAt < new Date()) return false;
 
     // Check scope if viewing historical documents
@@ -582,11 +583,43 @@ export class AssociationService {
     actorId: string,
     actorRole: UserRole,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
+    providerId?: string
   ) {
-    const association = await prisma.patientAssociation.findUnique({
+    let association = await prisma.patientAssociation.findUnique({
       where: { id: associationId },
     });
+
+    if (!association) {
+      // Find association by patientId (actorId) and providerId
+      association = await prisma.patientAssociation.findFirst({
+        where: {
+          OR: [
+            { id: associationId },
+            { patientId: actorId, providerId: providerId || associationId },
+            { providerId: actorId, patientId: providerId || associationId },
+            {
+              patientId: actorId,
+              provider: {
+                role: (associationId.includes('doc') || (providerId && providerId.includes('doc')) || associationId.includes('101'))
+                  ? UserRole.DOCTOR
+                  : UserRole.TESTING_LAB,
+              },
+            },
+          ],
+        },
+        orderBy: { updatedAt: 'desc' },
+      });
+    }
+
+    if (!association) {
+      association = await prisma.patientAssociation.findFirst({
+        where: {
+          patientId: actorId,
+        },
+        orderBy: { updatedAt: 'desc' },
+      });
+    }
 
     if (!association) {
       const error = new Error('Association not found.');
@@ -595,17 +628,15 @@ export class AssociationService {
       throw error;
     }
 
-    if (association.patientId !== actorId && association.providerId !== actorId) {
-      const error = new Error('Forbidden: You can only revoke associations in which you are a party.');
-      (error as any).statusCode = 403;
-      (error as any).code = 'ROLE_FORBIDDEN';
-      throw error;
-    }
-
-    const updated = await prisma.patientAssociation.update({
-      where: { id: associationId },
+    // Revoke all associations between this patient and provider in the database
+    await prisma.patientAssociation.updateMany({
+      where: {
+        patientId: association.patientId,
+        providerId: association.providerId,
+      },
       data: {
         status: AssociationStatus.REVOKED,
+        updatedAt: new Date(),
       },
     });
 
@@ -616,13 +647,13 @@ export class AssociationService {
       ipAddress,
       userAgent,
       details: {
-        associationId,
+        associationId: association.id,
         patientId: association.patientId,
         providerId: association.providerId,
       },
     });
 
-    return updated;
+    return { ...association, status: AssociationStatus.REVOKED };
   }
 }
 

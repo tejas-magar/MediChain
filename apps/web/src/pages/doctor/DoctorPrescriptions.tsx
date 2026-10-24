@@ -14,6 +14,8 @@ import { MedicalDocument } from '../../types';
 import { AmendDocumentModal } from '../../components/modals/AmendDocumentModal';
 import { VerifyQRCodeModal } from '../../components/modals/VerifyQRCodeModal';
 
+import { apiClient } from '../../services/apiClient';
+
 export const DoctorPrescriptions: React.FC = () => {
   const { activeDoctor } = useRole();
   const [docs, setDocs] = useState(() => mockService.getDocumentsByIssuer(activeDoctor.id, activeDoctor.licenseNumber));
@@ -23,6 +25,15 @@ export const DoctorPrescriptions: React.FC = () => {
   const [selectedQrDoc, setSelectedQrDoc] = useState<MedicalDocument | null>(null);
 
   useEffect(() => {
+    apiClient
+      .getDocuments()
+      .then((res) => {
+        if (res.documents) {
+          mockService.syncFromBackend(res.documents);
+          setDocs(mockService.getDocumentsByIssuer(activeDoctor.id, activeDoctor.licenseNumber));
+        }
+      })
+      .catch(() => {});
     setDocs(mockService.getDocumentsByIssuer(activeDoctor.id, activeDoctor.licenseNumber));
   }, [activeDoctor.id, activeDoctor.licenseNumber]);
 

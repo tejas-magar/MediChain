@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Pill,
@@ -11,11 +11,28 @@ import {
 } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
 import { mockService } from '../../services/mockService';
+import { apiClient } from '../../services/apiClient';
 import { Badge, Button, Card, CardHeader, CardTitle, CardContent } from '../../components/ui';
 
 export const DoctorOverview: React.FC = () => {
   const { activeDoctor } = useRole();
-  const issuedDocs = mockService.getDocumentsByIssuer(activeDoctor.id, activeDoctor.licenseNumber);
+  const [issuedDocs, setIssuedDocs] = useState(() =>
+    mockService.getDocumentsByIssuer(activeDoctor.id, activeDoctor.licenseNumber)
+  );
+
+  useEffect(() => {
+    apiClient
+      .getDocuments()
+      .then((res) => {
+        if (res.documents) {
+          mockService.syncFromBackend(res.documents);
+          setIssuedDocs(mockService.getDocumentsByIssuer(activeDoctor.id, activeDoctor.licenseNumber));
+        }
+      })
+      .catch(() => {});
+    setIssuedDocs(mockService.getDocumentsByIssuer(activeDoctor.id, activeDoctor.licenseNumber));
+  }, [activeDoctor.id, activeDoctor.licenseNumber]);
+
   const activePrescriptions = issuedDocs.filter((d) => d.status === 'FINALIZED');
   const supersededDocs = issuedDocs.filter((d) => d.status === 'SUPERSEDED');
 

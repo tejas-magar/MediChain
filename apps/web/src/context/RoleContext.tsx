@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserRole, PatientProfile } from '../types';
-import { MOCK_PATIENTS, MOCK_DOCTOR, MOCK_TESTING_LAB } from '../services/mockData';
+import { MOCK_DOCTOR, MOCK_TESTING_LAB } from '../services/mockData';
 import { apiClient, RegisterPayload } from '../services/apiClient';
 import { mockService } from '../services/mockService';
 
@@ -169,19 +169,29 @@ export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem(USER_STORAGE_KEY);
   };
 
-  // Dynamic profile with fallback to rich mock data
-  const basePatient = MOCK_PATIENTS[0] as PatientProfile;
+  // Dynamic profile with fallback to empty defaults
+  const basePatient: PatientProfile = {
+    id: '',
+    fullName: 'Patient',
+    mrn: '',
+    dateOfBirth: '1990-01-01',
+    gender: 'Other',
+    bloodType: 'O+',
+    allergies: [],
+    phone: '',
+    email: '',
+  };
   const activePatient: PatientProfile = (currentUser && currentUser.role === 'PATIENT')
     ? {
         id: currentUser.id,
         fullName: currentUser.fullName,
-        mrn: currentUser.mrn || basePatient.mrn,
-        dateOfBirth: (currentUser.dateOfBirth ? currentUser.dateOfBirth.split('T')[0] : null) || basePatient.dateOfBirth,
-        gender: (currentUser.gender as any) || basePatient.gender,
-        bloodType: currentUser.bloodType || basePatient.bloodType,
-        allergies: (currentUser.allergies && currentUser.allergies.length > 0) ? currentUser.allergies : basePatient.allergies,
-        phone: currentUser.phone || basePatient.phone,
-        email: currentUser.email || basePatient.email,
+        mrn: currentUser.mrn || '',
+        dateOfBirth: (currentUser.dateOfBirth ? currentUser.dateOfBirth.split('T')[0] : null) || '1990-01-01',
+        gender: (currentUser.gender as any) || 'Other',
+        bloodType: currentUser.bloodType || 'O+',
+        allergies: (currentUser.allergies && currentUser.allergies.length > 0) ? currentUser.allergies : [],
+        phone: currentUser.phone || '',
+        email: currentUser.email || '',
       }
     : basePatient;
 
@@ -190,9 +200,10 @@ export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ...MOCK_DOCTOR,
         id: currentUser.id,
         fullName: currentUser.fullName,
-        licenseNumber: currentUser.licenseNumber || MOCK_DOCTOR.licenseNumber,
-        organization: currentUser.organization || MOCK_DOCTOR.organization,
-        specialty: currentUser.specialty || MOCK_DOCTOR.specialty,
+        licenseNumber: currentUser.licenseNumber || '',
+        organization: currentUser.organization || '',
+        specialty: currentUser.specialty || 'General Medicine',
+        email: currentUser.email || '',
       }
     : MOCK_DOCTOR;
 
@@ -201,8 +212,9 @@ export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ...MOCK_TESTING_LAB,
         id: currentUser.id,
         fullName: currentUser.fullName,
-        licenseNumber: currentUser.licenseNumber || MOCK_TESTING_LAB.licenseNumber,
-        organization: currentUser.organization || MOCK_TESTING_LAB.organization,
+        licenseNumber: currentUser.licenseNumber || '',
+        organization: currentUser.organization || '',
+        email: currentUser.email || '',
       }
     : MOCK_TESTING_LAB;
 

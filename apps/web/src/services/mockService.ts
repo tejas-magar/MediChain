@@ -31,9 +31,9 @@ import {
 } from './mockData';
 
 const STORAGE_KEYS = {
-  DOCUMENTS: 'mediledger_mock_documents_in_v6',
-  CORRECTIONS: 'mediledger_mock_corrections_in_v6',
-  CONSENTS: 'mediledger_mock_consents_in_v3',
+  DOCUMENTS: 'medichain_documents_v9',
+  CORRECTIONS: 'medichain_corrections_v9',
+  CONSENTS: 'medichain_consents_v9',
 };
 
 // Generate high-entropy hex string simulating SHA-256
@@ -91,11 +91,38 @@ class MockService {
         this.consents = [...INITIAL_CONSENT_REQUESTS];
         this.saveConsents();
       }
+
+      if (typeof window !== 'undefined') {
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEYS.CONSENTS) {
+            this.reloadConsentsFromStorage();
+            window.dispatchEvent(new CustomEvent('medichain_consent_changed', { detail: { timestamp: Date.now() } }));
+          }
+        });
+        try {
+          const bc = new BroadcastChannel('medichain_consent_channel');
+          bc.onmessage = (msg) => {
+            if (msg.data?.type === 'CONSENT_UPDATED') {
+              this.reloadConsentsFromStorage();
+              window.dispatchEvent(new CustomEvent('medichain_consent_changed', { detail: { timestamp: Date.now() } }));
+            }
+          };
+        } catch {}
+      }
     } catch {
       this.documents = [...INITIAL_DOCUMENTS];
       this.corrections = [...INITIAL_CORRECTIONS];
       this.consents = [...INITIAL_CONSENT_REQUESTS];
     }
+  }
+
+  private reloadConsentsFromStorage() {
+    try {
+      const savedConsents = localStorage.getItem(STORAGE_KEYS.CONSENTS);
+      if (savedConsents) {
+        this.consents = JSON.parse(savedConsents);
+      }
+    } catch {}
   }
 
   private saveDocuments() {
@@ -117,6 +144,14 @@ class MockService {
   private saveConsents() {
     try {
       localStorage.setItem(STORAGE_KEYS.CONSENTS, JSON.stringify(this.consents));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('medichain_consent_changed', { detail: { timestamp: Date.now() } }));
+        try {
+          const bc = new BroadcastChannel('medichain_consent_channel');
+          bc.postMessage({ type: 'CONSENT_UPDATED', timestamp: Date.now() });
+          bc.close();
+        } catch {}
+      }
     } catch (e) {
       console.warn('LocalStorage save failed:', e);
     }
@@ -314,15 +349,18 @@ class MockService {
   }
 
   getConsentRequestsByPatient(patientId: string, patientName?: string, patientMrn?: string): ConsentRequest[] {
-    return this.consents.filter(
-      (c) =>
-        c.patientId === patientId ||
-        (patientMrn && c.patientMrn === patientMrn) ||
-        (patientName && c.patientName.toLowerCase() === patientName.toLowerCase())
-    );
+    this.reloadConsentsFromStorage();
+    return this.consents.filter((c) => {
+      return (
+        (patientId && c.patientId === patientId) ||
+        (patientMrn && c.patientMrn && c.patientMrn === patientMrn) ||
+        (patientName && c.patientName && c.patientName.toLowerCase() === patientName.toLowerCase())
+      );
+    });
   }
 
   getConsentRequestsByProvider(providerId: string): ConsentRequest[] {
+    this.reloadConsentsFromStorage();
     return this.consents.filter((c) => c.providerId === providerId);
   }
 
@@ -331,26 +369,17 @@ class MockService {
     providerId: string,
     patientMrn?: string
   ): { status: 'NONE' | 'PENDING' | 'ACTIVE' | 'REVOKED'; scope?: ConsentScope; request?: ConsentRequest } {
-    const isDoc =
-      providerId === 'DOC-101' ||
-      providerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' ||
-      providerId === MOCK_DOCTOR.id;
-    const isLab =
-      providerId === 'LAB-201' ||
-      providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' ||
-      providerId === MOCK_TESTING_LAB.id;
+    this.reloadConsentsFromStorage();
 
-    const matches = this.consents.filter(
-      (c) =>
-        (c.patientId === patientId ||
-          (patientMrn && c.patientMrn === patientMrn) ||
-          c.patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
-          patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
-          patientId === 'PAT-001') &&
-        (c.providerId === providerId ||
-          (isDoc && (c.providerId === 'DOC-101' || c.providerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' || c.providerRole === 'DOCTOR')) ||
-          (isLab && (c.providerId === 'LAB-201' || c.providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' || c.providerRole === 'TESTING_LAB')))
-    );
+    const matches = this.consents.filter((c) => {
+      const matchPatient =
+        (patientId && c.patientId === patientId) ||
+        (patientMrn && c.patientMrn && c.patientMrn === patientMrn);
+
+      const matchProvider = (providerId && c.providerId === providerId);
+
+      return matchPatient && matchProvider;
+    });
 
     if (matches.length === 0) return { status: 'NONE' };
 
@@ -380,11 +409,20 @@ class MockService {
     purpose?: string,
     requestId?: string
   ): ConsentRequest {
-    const existingIndex = this.consents.findIndex(
-      (c) =>
-        (c.patientId === patient.id || (patient.mrn && c.patientMrn === patient.mrn)) &&
-        c.providerId === providerId
-    );
+    this.reloadConsentsFromStorage();
+
+    // Remove any previous consent for this patient & provider so the new PENDING request takes precedence
+    this.consents = this.consents.filter((c) => {
+      const matchPatient =
+        (patient.id && c.patientId === patient.id) ||
+        (patient.mrn && c.patientMrn && c.patientMrn === patient.mrn);
+
+      const matchProvider =
+        (providerId && c.providerId === providerId) ||
+        (providerRole && c.providerRole === providerRole);
+
+      return !(matchPatient && matchProvider);
+    });
 
     const newReq: ConsentRequest = {
       id: requestId || `req-c-${Date.now()}`,
@@ -401,12 +439,7 @@ class MockService {
       requestedAt: new Date().toISOString(),
     };
 
-    if (existingIndex >= 0) {
-      this.consents[existingIndex] = newReq;
-    } else {
-      this.consents.unshift(newReq);
-    }
-
+    this.consents.unshift(newReq);
     this.saveConsents();
     return newReq;
   }
@@ -415,6 +448,7 @@ class MockService {
     requestId: string,
     decision: 'GRANT_CREATE_ONLY' | 'GRANT_FULL_ACCESS' | 'REJECT'
   ): ConsentRequest | null {
+    this.reloadConsentsFromStorage();
     const req = this.consents.find((c) => c.id === requestId);
     if (!req) return null;
 
@@ -434,18 +468,33 @@ class MockService {
     return req;
   }
 
-  revokeConsent(requestId: string): ConsentRequest | null {
-    const target = this.consents.find((c) => c.id === requestId);
+  revokeConsent(requestId: string, providerId?: string): ConsentRequest | null {
+    this.reloadConsentsFromStorage();
+    let target = this.consents.find((c) => c.id === requestId);
+    if (!target && providerId) {
+      target = this.consents.find(
+        (c) =>
+          c.providerId === providerId ||
+          (c.providerRole === 'DOCTOR' && providerId.includes('101')) ||
+          (c.providerRole === 'TESTING_LAB' && providerId.includes('201'))
+      );
+    }
     if (!target) return null;
 
     target.status = 'REVOKED';
     target.scope = undefined;
     target.respondedAt = new Date().toISOString();
 
-    // Revoke any other matching consent records between this patient and provider in the local store
+    // Revoke all matching consent records between this patient and provider in the local store
     this.consents.forEach((c) => {
-      const matchPatient = c.patientId === target.patientId || (target.patientMrn && c.patientMrn === target.patientMrn);
-      const matchProvider = c.providerId === target.providerId || c.providerRole === target.providerRole;
+      const matchPatient =
+        c.patientId === target.patientId ||
+        (target.patientMrn && c.patientMrn === target.patientMrn);
+
+      const matchProvider =
+        c.providerId === target.providerId ||
+        (providerId && c.providerId === providerId);
+
       if (matchPatient && matchProvider) {
         c.status = 'REVOKED';
         c.scope = undefined;
@@ -458,27 +507,14 @@ class MockService {
   }
 
   revokeConsentForPatientProvider(patientId: string, providerId: string, patientMrn?: string) {
-    const isDoc =
-      providerId === 'DOC-101' ||
-      providerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' ||
-      providerId === MOCK_DOCTOR.id;
-    const isLab =
-      providerId === 'LAB-201' ||
-      providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' ||
-      providerId === MOCK_TESTING_LAB.id;
+    this.reloadConsentsFromStorage();
 
     this.consents.forEach((c) => {
       const matchPatient =
         c.patientId === patientId ||
-        (patientMrn && c.patientMrn === patientMrn) ||
-        c.patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
-        patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
-        patientId === 'PAT-001';
+        (patientMrn && c.patientMrn === patientMrn);
 
-      const matchProvider =
-        c.providerId === providerId ||
-        (isDoc && (c.providerId === 'DOC-101' || c.providerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' || c.providerRole === 'DOCTOR')) ||
-        (isLab && (c.providerId === 'LAB-201' || c.providerId === 'b76d8afd-971d-47f1-ab77-333954275ada' || c.providerRole === 'TESTING_LAB'));
+      const matchProvider = c.providerId === providerId;
 
       if (matchPatient && matchProvider) {
         c.status = 'REVOKED';
@@ -528,42 +564,17 @@ class MockService {
 
   getDocumentsByPatient(patientId: string, mrn?: string, fullName?: string): MedicalDocument[] {
     return this.documents.filter((d) => {
-      if (d.patientId === patientId) return true;
+      if (d.patientId && d.patientId === patientId) return true;
       if (mrn && d.patientMrn && d.patientMrn.toLowerCase() === mrn.toLowerCase()) return true;
       if (fullName && d.patientName && d.patientName.toLowerCase() === fullName.toLowerCase()) return true;
-      if (
-        (d.patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' || d.patientId === 'PAT-881') &&
-        (patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
-          patientId === 'PAT-881' ||
-          mrn === 'ABHA-91-8841-1029' ||
-          (fullName && fullName.toLowerCase().includes('aarav')))
-      ) {
-        return true;
-      }
       return false;
     });
   }
 
   getDocumentsByIssuer(issuerId: string, licenseNumber?: string): MedicalDocument[] {
     return this.documents.filter((d) => {
-      if (d.issuerId === issuerId) return true;
+      if (d.issuerId && d.issuerId === issuerId) return true;
       if (licenseNumber && d.issuerLicense && d.issuerLicense.toLowerCase() === licenseNumber.toLowerCase()) return true;
-      if (
-        (d.issuerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' || d.issuerId === 'DOC-101') &&
-        (issuerId === 'bff9888f-fb3d-4b5c-a22b-c7a313763f0c' ||
-          issuerId === 'DOC-101' ||
-          (licenseNumber && licenseNumber.includes('NMC-DL-2018-9412')))
-      ) {
-        return true;
-      }
-      if (
-        (d.issuerId === 'b76d8afd-971d-47f1-ab77-333954275ada' || d.issuerId === 'LAB-201') &&
-        (issuerId === 'b76d8afd-971d-47f1-ab77-333954275ada' ||
-          issuerId === 'LAB-201' ||
-          (licenseNumber && licenseNumber.includes('NABL-MC-88910')))
-      ) {
-        return true;
-      }
       return false;
     });
   }
@@ -598,6 +609,8 @@ class MockService {
       issuerLicense: doc.issuerLicense,
       issuedAt: doc.issuedAt,
       status: doc.status,
+      patientName: doc.patientName,
+      patientMrn: doc.patientMrn,
       fileHash: doc.fileHash,
       issuerSignature: doc.issuerSignature,
       verificationToken: doc.verificationToken,
@@ -870,16 +883,8 @@ class MockService {
 
   getCorrectionRequestsByPatient(patientId: string, fullName?: string): CorrectionRequest[] {
     return this.corrections.filter((c) => {
-      if (c.patientId === patientId) return true;
-      if (fullName && c.patientName.toLowerCase() === fullName.toLowerCase()) return true;
-      if (
-        (c.patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' || c.patientId === 'PAT-881') &&
-        (patientId === '7cebd1b0-69b2-4c75-a06c-c5eceb035ff1' ||
-          patientId === 'PAT-881' ||
-          (fullName && fullName.toLowerCase().includes('aarav')))
-      ) {
-        return true;
-      }
+      if (c.patientId && c.patientId === patientId) return true;
+      if (fullName && c.patientName && c.patientName.toLowerCase() === fullName.toLowerCase()) return true;
       return false;
     });
   }

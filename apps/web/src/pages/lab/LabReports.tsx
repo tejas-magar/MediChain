@@ -12,6 +12,8 @@ import { Badge, Button, Card, CardHeader, CardTitle, CardContent, Input, Select,
 import { MedicalDocument } from '../../types';
 import { AmendDocumentModal } from '../../components/modals/AmendDocumentModal';
 
+import { apiClient } from '../../services/apiClient';
+
 export const LabReports: React.FC = () => {
   const { activeLab } = useRole();
   const [docs, setDocs] = useState(() => mockService.getDocumentsByIssuer(activeLab.id, activeLab.licenseNumber));
@@ -20,6 +22,15 @@ export const LabReports: React.FC = () => {
   const [amendTargetDoc, setAmendTargetDoc] = useState<MedicalDocument | null>(null);
 
   useEffect(() => {
+    apiClient
+      .getDocuments()
+      .then((res) => {
+        if (res.documents) {
+          mockService.syncFromBackend(res.documents);
+          setDocs(mockService.getDocumentsByIssuer(activeLab.id, activeLab.licenseNumber));
+        }
+      })
+      .catch(() => {});
     setDocs(mockService.getDocumentsByIssuer(activeLab.id, activeLab.licenseNumber));
   }, [activeLab.id, activeLab.licenseNumber]);
 

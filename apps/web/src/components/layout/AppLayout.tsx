@@ -21,7 +21,6 @@ import {
   LogIn,
   UserPlus,
   LogOut,
-  Bell,
 } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
 
@@ -252,16 +251,6 @@ export const AppLayout: React.FC = () => {
           </div>
 
           <div className="ml-auto flex items-center gap-3">
-            {/* Notification bell with soft coral dot matching mockup */}
-            <button
-              type="button"
-              className="relative p-2 rounded-xl text-[#6B7280] hover:text-[#181A20] hover:bg-[#F1F3F5] transition-colors"
-              title="Notifications"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF7A59]" />
-            </button>
-
             {/* Auth navigation links */}
             {currentUser ? (
               <div className="flex items-center gap-2">

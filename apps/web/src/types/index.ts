@@ -59,6 +59,10 @@ export interface PublicDocumentView {
   issuedAt: string;
   /** Document status for verification decision */
   status: DocumentStatus;
+  /** Verified Patient Name for whom document was issued */
+  patientName?: string;
+  /** Verified Patient Medical Record Number / Health ID */
+  patientMrn?: string;
   /** SHA-256 hex digest of the exact finalized document bytes */
   fileHash: string;
   /** Cryptographic digital signature over fileHash by issuer */

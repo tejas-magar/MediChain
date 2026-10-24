@@ -15,6 +15,8 @@ interface VerifyQRCodeModalProps {
     category: string;
     issuerName: string;
     issuerOrg?: string;
+    patientName?: string;
+    patientMrn?: string;
     version: number;
     status: string;
     verificationToken: string;
@@ -94,9 +96,12 @@ export const VerifyQRCodeModal: React.FC<VerifyQRCodeModalProps> = ({
               </span>
             </div>
             <h3 className="text-sm font-bold text-slate-900 mt-1">{doc.title}</h3>
-            <p className="text-xs text-slate-500">
-              Prescribed / Issued by {doc.issuerName} {doc.issuerOrg ? `· ${doc.issuerOrg}` : ''}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5 text-xs text-slate-500">
+              <span>Prescribed by <strong className="text-slate-700 font-semibold">{doc.issuerName}</strong>{doc.issuerOrg ? ` (${doc.issuerOrg})` : ''}</span>
+              {doc.patientName && (
+                <span>· Issued for <strong className="text-teal-700 font-semibold">{doc.patientName}</strong>{doc.patientMrn ? ` (${doc.patientMrn})` : ''}</span>
+              )}
+            </div>
           </div>
           <div className="text-right">
             <span
@@ -164,7 +169,7 @@ export const VerifyQRCodeModal: React.FC<VerifyQRCodeModalProps> = ({
               </p>
               <div className="text-[11px] text-emerald-700 pt-1 border-t border-emerald-200/60 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Zero-Knowledge Privacy: Contains no patient names, diagnoses, or clinical secrets.</span>
+                <span>Cryptographic Proof: QR resolves directly to verified authenticity and official record recipient.</span>
               </div>
             </div>
 

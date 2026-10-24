@@ -37,7 +37,9 @@ const DoodleHeartbeat = () => (
 
 export const PatientOverview: React.FC = () => {
   const { activePatient } = useRole();
-  const docs = mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName);
+  const [docs, setDocs] = useState(() =>
+    mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName)
+  );
   const corrections = mockService.getCorrectionRequestsByPatient(activePatient.id, activePatient.fullName);
 
   const [consentRequests, setConsentRequests] = useState<ConsentRequest[]>(() =>
@@ -46,27 +48,46 @@ export const PatientOverview: React.FC = () => {
 
   const refreshConsents = () => {
     setConsentRequests(mockService.getConsentRequestsByPatient(activePatient.id, activePatient.mrn));
+    setDocs(mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName));
   };
 
-  const syncBackendConsents = async () => {
+  const syncBackendData = async () => {
     try {
-      const res = await apiClient.getMyAssociations();
-      if (res && res.associations && res.associations.length > 0) {
-        mockService.syncConsentsFromBackend(res.associations);
+      const [assocRes, docRes] = await Promise.all([
+        apiClient.getMyAssociations().catch(() => null),
+        apiClient.getDocuments().catch(() => null),
+      ]);
+      if (assocRes?.associations) {
+        mockService.syncConsentsFromBackend(assocRes.associations);
+      }
+      if (docRes?.documents) {
+        mockService.syncFromBackend(docRes.documents);
       }
     } catch {
       // Offline or unauthenticated fallback
     }
     setConsentRequests(mockService.getConsentRequestsByPatient(activePatient.id, activePatient.mrn));
+    setDocs(mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName));
   };
 
   useEffect(() => {
-    syncBackendConsents();
-    // Poll every 3 seconds to pick up live consent requests dispatched by doctors or labs
+    syncBackendData();
+    // Poll every 2 seconds to pick up live consent requests and documents
     const interval = setInterval(() => {
-      syncBackendConsents();
-    }, 3000);
-    return () => clearInterval(interval);
+      syncBackendData();
+    }, 2000);
+
+    const handleUpdate = () => {
+      refreshConsents();
+    };
+    window.addEventListener('medichain_consent_changed', handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('medichain_consent_changed', handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+    };
   }, [activePatient.id, activePatient.mrn]);
 
   const handleConsentDecision = async (
@@ -90,14 +111,14 @@ export const PatientOverview: React.FC = () => {
     refreshConsents();
   };
 
-  const handleRevokeConsent = async (requestId: string) => {
+  const handleRevokeConsent = async (consent: ConsentRequest) => {
     try {
-      await apiClient.revokeAssociation(requestId);
+      await apiClient.revokeAssociation(consent.id, consent.providerId);
     } catch (err) {
       console.warn('Backend association revoke notice:', err);
     }
 
-    mockService.revokeConsent(requestId);
+    mockService.revokeConsent(consent.id, consent.providerId);
     refreshConsents();
   };
 
@@ -422,7 +443,7 @@ export const PatientOverview: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => handleRevokeConsent(consent.id)}
+                        onClick={() => handleRevokeConsent(consent)}
                         className="px-3 py-1.5 text-xs font-semibold text-[#DC350D] hover:bg-[#FFEAE5] border border-[#FFC8BD] rounded-xl shrink-0 transition-colors"
                       >
                         Revoke Access

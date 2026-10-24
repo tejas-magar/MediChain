@@ -153,10 +153,11 @@ class ApiClient {
     });
   }
 
-  async revokeAssociation(associationId: string) {
+  async revokeAssociation(associationId: string, providerId?: string) {
     try {
       return await this.request<{ association: any; message: string }>(`/associations/${encodeURIComponent(associationId)}/revoke`, {
         method: 'POST',
+        body: JSON.stringify({ providerId }),
       });
     } catch {
       return await this.respondToAssociation(associationId, 'REJECT');
