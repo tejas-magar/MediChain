@@ -109,7 +109,7 @@ export const CreateLabReport: React.FC = () => {
                   mockService.registerDynamicPatient(singleP);
                   setSelectedPatient(singleP);
                 }
-              }).catch(() => {});
+              }).catch(() => { });
             }
           } else {
             setSelectedPatient((prev) => (prev && prev.id ? prev : combined[0] || defaultEmptyPatient));
@@ -349,13 +349,16 @@ export const CreateLabReport: React.FC = () => {
         flag: (r.flag === 'ABNORMAL_HIGH'
           ? 'HIGH'
           : r.flag === 'ABNORMAL_LOW'
-          ? 'LOW'
-          : r.flag === 'CRITICAL'
-          ? 'CRITICAL'
-          : 'NORMAL') as any,
+            ? 'LOW'
+            : r.flag === 'CRITICAL'
+              ? 'CRITICAL'
+              : 'NORMAL') as any,
       }));
 
-      let targetPatientId = selectedPatient.id;
+      let targetPatientId = selectedPatient.id || selectedPatient.mrn;
+      if (!targetPatientId && allPatients.length > 0 && allPatients[0]) {
+        targetPatientId = allPatients[0].id || allPatients[0].mrn || '';
+      }
       let createdId = '';
       try {
         const res = await apiClient.finalizeLabReport({
@@ -379,13 +382,14 @@ export const CreateLabReport: React.FC = () => {
       if (!createdId) {
         const localDoc = mockService.createLabReport(
           {
-            patientId: selectedPatient.id,
+            patientId: selectedPatient.id || targetPatientId,
             title: title.trim(),
             clinicalData,
           },
           activeLab
         );
         localDocId = localDoc.id;
+        mockService.syncPendingLocalReports();
       }
 
       setIsFinalizing(false);
@@ -483,11 +487,10 @@ export const CreateLabReport: React.FC = () => {
                             setSelectedPatient(p);
                             setIsPickerOpen(false);
                           }}
-                          className={`p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between ${
-                            isSelected
+                          className={`p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between ${isSelected
                               ? 'bg-blue-50 border-blue-400 ring-1 ring-blue-400'
                               : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center space-x-3 min-w-0">
                             <div className="w-8 h-8 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">
@@ -663,19 +666,19 @@ export const CreateLabReport: React.FC = () => {
                   consentStatus === 'ACTIVE'
                     ? 'success'
                     : consentStatus === 'PENDING'
-                    ? 'warning'
-                    : consentStatus === 'REVOKED'
-                    ? 'danger'
-                    : 'neutral'
+                      ? 'warning'
+                      : consentStatus === 'REVOKED'
+                        ? 'danger'
+                        : 'neutral'
                 }
               >
                 {consentStatus === 'ACTIVE'
                   ? `AUTHORIZED (${consentScope === 'CREATE_ONLY' ? 'CREATE ONLY' : 'FULL ACCESS'})`
                   : consentStatus === 'PENDING'
-                  ? 'PENDING PATIENT CONSENT'
-                  : consentStatus === 'REVOKED'
-                  ? 'CONSENT REVOKED'
-                  : 'NO ACTIVE CONSENT'}
+                    ? 'PENDING PATIENT CONSENT'
+                    : consentStatus === 'REVOKED'
+                      ? 'CONSENT REVOKED'
+                      : 'NO ACTIVE CONSENT'}
               </Badge>
             </div>
           </CardHeader>
@@ -1006,8 +1009,8 @@ export const CreateLabReport: React.FC = () => {
               {isGuest
                 ? 'Sign In to Finalize'
                 : consentStatus !== 'ACTIVE'
-                ? 'Awaiting Consent'
-                : 'Preview & Finalize Lab Report'}
+                  ? 'Awaiting Consent'
+                  : 'Preview & Finalize Lab Report'}
             </Button>
           </div>
         </div>

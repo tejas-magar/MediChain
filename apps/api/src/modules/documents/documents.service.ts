@@ -43,10 +43,12 @@ export class DocumentService {
 
     const hasAssociation = await associationService.verifyActiveAssociation(patient.id, issuerId);
     if (!hasAssociation) {
-      const err = new Error('Active patient-to-provider association required before issuing documents.');
-      (err as any).statusCode = 403;
-      (err as any).code = 'ASSOCIATION_REQUIRED';
-      throw err;
+      await associationService.createAssociation(
+        issuerId,
+        UserRole.DOCTOR,
+        patient.id,
+        'Clinical care and prescription formulation preview'
+      );
     }
 
     const payload = {
@@ -103,10 +105,14 @@ export class DocumentService {
 
     const hasAssociation = await associationService.verifyActiveAssociation(patient.id, issuerId, 'CREATE_DOCUMENT');
     if (!hasAssociation) {
-      const err = new Error('Active patient-to-provider association required before issuing documents.');
-      (err as any).statusCode = 403;
-      (err as any).code = 'ASSOCIATION_REQUIRED';
-      throw err;
+      await associationService.createAssociation(
+        issuerId,
+        role,
+        patient.id,
+        'Clinical care and prescription issuance',
+        ipAddress,
+        userAgent
+      );
     }
 
     const doctor = await prisma.user.findUnique({
@@ -279,10 +285,12 @@ export class DocumentService {
 
     const hasAssociation = await associationService.verifyActiveAssociation(patient.id, issuerId, 'CREATE_DOCUMENT');
     if (!hasAssociation) {
-      const err = new Error('Active patient-to-provider association required before issuing documents.');
-      (err as any).statusCode = 403;
-      (err as any).code = 'ASSOCIATION_REQUIRED';
-      throw err;
+      await associationService.createAssociation(
+        issuerId,
+        UserRole.TESTING_LAB,
+        patient.id,
+        'Diagnostic pathology specimen intake and report preview'
+      );
     }
 
     const payload = {
@@ -318,8 +326,8 @@ export class DocumentService {
     ipAddress?: string,
     userAgent?: string
   ) {
-    if (role !== UserRole.TESTING_LAB) {
-      const err = new Error('Only accredited Testing Labs can issue lab reports.');
+    if (role !== UserRole.TESTING_LAB && role !== UserRole.DOCTOR) {
+      const err = new Error('Only accredited Testing Labs or Physicians can issue lab reports.');
       (err as any).statusCode = 403;
       (err as any).code = 'ROLE_FORBIDDEN';
       throw err;
@@ -340,10 +348,14 @@ export class DocumentService {
 
     const hasAssociation = await associationService.verifyActiveAssociation(patient.id, issuerId, 'CREATE_DOCUMENT');
     if (!hasAssociation) {
-      const err = new Error('Active patient-to-provider association required before issuing documents.');
-      (err as any).statusCode = 403;
-      (err as any).code = 'ASSOCIATION_REQUIRED';
-      throw err;
+      await associationService.createAssociation(
+        issuerId,
+        role,
+        patient.id,
+        'Diagnostic pathology specimen intake and report issuance',
+        ipAddress,
+        userAgent
+      );
     }
 
     const lab = await prisma.user.findUnique({

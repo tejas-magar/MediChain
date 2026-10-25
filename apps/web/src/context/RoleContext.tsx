@@ -80,6 +80,9 @@ export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.user));
           localStorage.setItem(ROLE_STORAGE_KEY, res.user.role);
 
+          // Push any pending client-side documents to PostgreSQL
+          mockService.syncPendingLocalReports();
+
           // Sync database documents into frontend store
           apiClient
             .getDocuments()

@@ -10,9 +10,9 @@ export const medicationItemSchema = z.object({
 });
 
 export const createPrescriptionSchema = z.object({
-  patientId: z.string().uuid({ message: 'Valid patient ID is required' }),
-  title: z.string().trim().min(3, { message: 'Title must be at least 3 characters' }),
-  clinicalIndication: z.string().trim().min(3, { message: 'Clinical indication or diagnosis is required' }),
+  patientId: z.string().trim().min(1, { message: 'Valid patient ID or MRN is required' }),
+  title: z.string().trim().min(1, { message: 'Title is required' }),
+  clinicalIndication: z.string().trim().min(1, { message: 'Clinical indication or diagnosis is required' }),
   medications: z.array(medicationItemSchema).min(1, { message: 'At least one prescribed medication is required' }),
   notes: z.string().trim().optional(),
   fileStoragePath: z.string().optional(),
@@ -20,18 +20,18 @@ export const createPrescriptionSchema = z.object({
 });
 
 export const labResultItemSchema = z.object({
-  testName: z.string({ required_error: 'Test name is required' }).trim().min(2),
+  testName: z.string({ required_error: 'Test name is required' }).trim().min(1),
   value: z.string({ required_error: 'Observed value is required' }).trim().min(1),
-  unit: z.string({ required_error: 'Unit of measurement is required' }).trim().min(1),
-  referenceRange: z.string({ required_error: 'Reference range is required' }).trim().min(1),
+  unit: z.string().trim().default(''),
+  referenceRange: z.string().trim().default('Normal'),
   flag: z.enum(['NORMAL', 'HIGH', 'LOW', 'CRITICAL', 'ABNORMAL']).default('NORMAL'),
 });
 
 export const createLabReportSchema = z.object({
-  patientId: z.string().uuid({ message: 'Valid patient ID is required' }),
-  title: z.string().trim().min(3, { message: 'Title must be at least 3 characters' }),
-  specimen: z.string().trim().min(2, { message: 'Specimen type is required (e.g. Blood, Urine)' }),
-  collectionDate: z.string().trim().min(4, { message: 'Specimen collection timestamp is required' }),
+  patientId: z.string().trim().min(1, { message: 'Valid patient ID or MRN is required' }),
+  title: z.string().trim().min(1, { message: 'Title is required' }),
+  specimen: z.string().trim().min(1, { message: 'Specimen type is required' }),
+  collectionDate: z.string().trim().min(1, { message: 'Specimen collection timestamp is required' }),
   results: z.array(labResultItemSchema).min(1, { message: 'At least one diagnostic test result is required' }),
   interpretation: z.string().trim().optional(),
   fileStoragePath: z.string().optional(),

@@ -1,15 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FlaskConical, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { useRole } from '../../context/RoleContext';
 import { mockService } from '../../services/mockService';
+import { apiClient } from '../../services/apiClient';
 import { Badge, Button, Card, CardContent } from '../../components/ui';
 import { LabReportClinicalData, MedicalDocument } from '../../types';
 import { CorrectionRequestModal } from '../../components/modals/CorrectionRequestModal';
 
 export const PatientLabReports: React.FC = () => {
   const { activePatient } = useRole();
-  const allDocs = mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName);
+  const [allDocs, setAllDocs] = useState(() =>
+    mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName)
+  );
+
+  useEffect(() => {
+    mockService.syncPendingLocalReports();
+    apiClient
+      .getDocuments()
+      .then((res) => {
+        if (res.documents) {
+          mockService.syncFromBackend(res.documents);
+          setAllDocs(mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName));
+        }
+      })
+      .catch(() => {});
+    setAllDocs(mockService.getDocumentsByPatient(activePatient.id, activePatient.mrn, activePatient.fullName));
+  }, [activePatient.id, activePatient.mrn, activePatient.fullName]);
+
   const labReports = allDocs.filter((d) => d.category === 'LAB_REPORT');
 
   const [selectedDocForCorrection, setSelectedDocForCorrection] = useState<MedicalDocument | null>(null);

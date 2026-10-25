@@ -22,6 +22,7 @@ export const LabReports: React.FC = () => {
   const [amendTargetDoc, setAmendTargetDoc] = useState<MedicalDocument | null>(null);
 
   useEffect(() => {
+    mockService.syncPendingLocalReports();
     apiClient
       .getDocuments()
       .then((res) => {

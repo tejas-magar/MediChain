@@ -50,18 +50,18 @@ documentRouter.post(
   documentController.finalizePrescription
 );
 
-// Lab Report routes (Testing Lab only)
+// Lab Report routes (Testing Lab & Doctor)
 documentRouter.post(
   '/lab-reports/preview',
   requireAuth,
-  requireRole(UserRole.TESTING_LAB),
+  requireRole(UserRole.TESTING_LAB, UserRole.DOCTOR),
   documentController.previewLabReport
 );
 
 documentRouter.post(
   '/lab-reports/finalize',
   requireAuth,
-  requireRole(UserRole.TESTING_LAB),
+  requireRole(UserRole.TESTING_LAB, UserRole.DOCTOR),
   documentController.finalizeLabReport
 );
 

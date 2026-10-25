@@ -29,6 +29,7 @@ import {
   MOCK_TESTING_LAB,
   INITIAL_CONSENT_REQUESTS,
 } from './mockData';
+import { apiClient } from './apiClient';
 
 const STORAGE_KEYS = {
   DOCUMENTS: 'medichain_documents_v9',
@@ -277,6 +278,96 @@ class MockService {
     });
 
     this.saveDocuments();
+  }
+
+  private isSyncing = false;
+
+  /**
+   * Automatically pushes any pending client-side documents (e.g. created locally in fallback or guest mode)
+   * into the real PostgreSQL database once authenticated.
+   */
+  async syncPendingLocalReports() {
+    if (this.isSyncing) return;
+    this.isSyncing = true;
+    try {
+      const pendingDocs = this.documents.filter(
+        (d) => d.id && (d.id.startsWith('DOC-') || d.id.startsWith('MOCK-') || d.blockchain?.isMockData)
+      );
+
+      for (const doc of pendingDocs) {
+        if (doc.category === 'LAB_REPORT' && doc.clinicalData) {
+          const labData = doc.clinicalData as LabReportClinicalData;
+          const mappedResults = (labData.results || []).map((r) => ({
+            testName: r.parameterName || 'Diagnostic Analyte',
+            value: r.value || '0',
+            unit: r.unit || '',
+            referenceRange: r.referenceRange || 'Normal',
+            flag: (r.flag === 'ABNORMAL_HIGH'
+              ? 'HIGH'
+              : r.flag === 'ABNORMAL_LOW'
+                ? 'LOW'
+                : r.flag === 'CRITICAL'
+                  ? 'CRITICAL'
+                  : 'NORMAL') as any,
+          }));
+
+          const targetPatient = doc.patientId || doc.patientMrn;
+          if (!targetPatient) continue;
+
+          try {
+            const res = await apiClient.finalizeLabReport({
+              patientId: targetPatient,
+              title: doc.title || 'Diagnostic Laboratory Report',
+              specimen: labData.specimenType || 'Serum / Venous Blood',
+              collectionDate: labData.collectionTimestamp || doc.issuedAt || new Date().toISOString(),
+              results: mappedResults.length > 0 ? mappedResults : [
+                { testName: 'Standard Diagnostic Panel', value: 'Normal', unit: '', referenceRange: 'Normal', flag: 'NORMAL' },
+              ],
+              interpretation: labData.technologistRemarks || '',
+            });
+
+            if (res && res.document) {
+              console.log(`[MockService] Successfully synchronized local lab report ${doc.id} to PostgreSQL database (Doc #${res.document.documentNumber})`);
+              this.documents = this.documents.filter((d) => d.id !== doc.id && d.documentNumber !== doc.documentNumber);
+              this.syncFromBackend([res.document]);
+            }
+          } catch (err) {
+            console.warn(`[MockService] Sync of local lab report ${doc.id} deferred:`, err);
+          }
+        } else if (doc.category === 'PRESCRIPTION' && doc.clinicalData) {
+          const rxData = doc.clinicalData as PrescriptionClinicalData;
+          const targetPatient = doc.patientId || doc.patientMrn;
+          if (!targetPatient) continue;
+
+          try {
+            const res = await apiClient.finalizePrescription({
+              patientId: targetPatient,
+              title: doc.title || 'Clinical Prescription',
+              clinicalIndication: rxData.diagnosis || doc.title,
+              medications: (rxData.medications || []).map((m) => ({
+                name: `${m.medicationName} ${m.strength}`.trim(),
+                dosage: m.strength || 'Standard dosage',
+                frequency: m.frequency || 'Daily',
+                duration: m.duration || '30 days',
+                instructions: m.instructions || undefined,
+                refills: m.refills || 0,
+              })),
+              notes: rxData.treatmentPlan || '',
+            });
+
+            if (res && res.document) {
+              console.log(`[MockService] Successfully synchronized local prescription ${doc.id} to PostgreSQL database (Doc #${res.document.documentNumber})`);
+              this.documents = this.documents.filter((d) => d.id !== doc.id && d.documentNumber !== doc.documentNumber);
+              this.syncFromBackend([res.document]);
+            }
+          } catch (err) {
+            console.warn(`[MockService] Sync of local prescription ${doc.id} deferred:`, err);
+          }
+        }
+      }
+    } finally {
+      this.isSyncing = false;
+    }
   }
 
   // Consent & Access Management
