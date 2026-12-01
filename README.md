@@ -6,6 +6,30 @@ This repository is organized as an npm workspaces monorepo containing the fronte
 
 ---
 
+## Application Screenshots
+
+### Role-Separated Healthcare Portal Sign In
+
+![MediChain Healthcare Portal Selection & Sign In](docs/screenshots/portal-selection-signin.png)
+
+### Patient Portal Dashboard & Consent Manager
+
+![MediChain Patient Portal Dashboard](docs/screenshots/patient-dashboard.png)
+
+### Doctor Portal Dashboard
+
+![MediChain Doctor Portal Dashboard](docs/screenshots/doctor-dashboard.png)
+
+### Create Clinical Prescription (Allergy Verification & Patient Consent)
+
+![MediChain Create Clinical Prescription](docs/screenshots/create-prescription-consent.jpg)
+
+### Cryptographic Document Verification & QR Code
+
+![MediChain Cryptographic Document Verification & QR Code](docs/screenshots/qr-verification-modal.jpg)
+
+---
+
 ## Workspace Structure
 
 ```
